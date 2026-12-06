@@ -250,7 +250,7 @@
   // =========================================================
 
   // Load Dashboard
-  async function loadDashboard() {
+    async function loadDashboard() {
     try {
       const data = await fetchAPI('getDashboard');
       
@@ -274,6 +274,12 @@
       `).join('');
     } catch (err) { 
       console.error("Error Dashboard: ", err); 
+      // KODE BARU: Tampilkan pesan error di layar jika gagal memuat
+      document.getElementById('stat-target').textContent = 'Gagal';
+      document.getElementById('stat-terkumpul').textContent = 'Gagal';
+      document.getElementById('stat-keluar').textContent = 'Gagal';
+      document.getElementById('stat-saldo').textContent = 'Gagal';
+      alert("Gagal mengambil data. Pastikan internet lancar dan URL /exec sudah benar.");
     }
   }
 
