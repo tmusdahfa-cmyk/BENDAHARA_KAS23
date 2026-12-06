@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bendahara Angkatan Pondok</title>
+  <!-- Bootstrap 5 & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root { --dark-green: #0b2e20; --primary-green: #16653f; --lime-green: #84cc16; --bg-body: #f4f7f6; }
+    body { background-color: var(--bg-body); font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+    
+    /* SIDEBAR */
+    .sidebar { width: 260px; background-color: var(--dark-green); position: fixed; top: 0; bottom: 0; left: 0; padding-top: 1.5rem; display: flex; flex-direction: column; z-index: 1000; transition: 0.3s; }
+    .sidebar-brand { color: #fff; font-size: 1.1rem; font-weight: 700; padding: 0 1.5rem 1.5rem; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-brand i { color: var(--lime-green); font-size: 1.5rem; }
+    .sidebar-menu { list-style: none; padding: 1rem 0; margin: 0; flex-grow: 1; }
+    .sidebar-menu li { padding: 0.5rem 1rem; }
+    .sidebar-menu a { display: flex; align-items: center; gap: 12px; padding: 0.75rem 1rem; color: #9ca3af; text-decoration: none; border-radius: 8px; font-weight: 500; cursor: pointer; }
+    .sidebar-menu a:hover, .sidebar-menu a.active { background-color: var(--lime-green); color: var(--dark-green); font-weight: 600; }
+    
+    /* MAIN CONTENT */
+    .main-content { margin-left: 260px; min-height: 100vh; padding: 1.5rem; transition: 0.3s; }
+    .welcome-banner { background: linear-gradient(135deg, var(--dark-green) 0%, var(--primary-green) 100%); border-radius: 16px; padding: 2rem; color: #fff; margin-bottom: 1.5rem; box-shadow: 0 10px 20px rgba(11, 46, 32, 0.15); }
+    
+    /* KPI CARDS */
+    .kpi-card { background: #fff; border-radius: 16px; padding: 1.25rem; border: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 10px; height: 100%; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
+    .kpi-header { display: flex; justify-content: space-between; align-items: flex-start; }
+    .kpi-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .icon-green { background: #dcfce7; color: #166534; } .icon-red { background: #fee2e2; color: #991b1b; } .icon-blue { background: #dbeafe; color: #1e40af; }
+    .kpi-value { font-size: 1.5rem; font-weight: 700; margin: 0; }
+    
+    /* TABLES & CARDS */
+    .custom-card { background: #fff; border-radius: 16px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.02); overflow: hidden; }
+    .custom-card-header { background: #fff; padding: 1.25rem 1.5rem; border-bottom: 1px solid #f1f5f9; font-weight: 600; }
+    .table-hover tbody tr:hover { background-color: #f8fafc; }
+    .table th { color: var(--text-muted); font-weight: 500; font-size: 0.85rem; text-transform: uppercase; border-bottom: 1px solid #e5e7eb;}
+    
+    /* BUTTONS & FORMS */
+    .btn-lime { background-color: var(--lime-green); color: var(--dark-green); font-weight: 600; border: none; border-radius: 8px; padding: 0.6rem 1.2rem; }
+    .btn-lime:hover { background-color: #65a30d; color: #fff; }
+    .form-control { border-radius: 8px; border: 1px solid #e5e7eb; padding: 0.6rem 1rem; }
+    .form-control:focus { box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.2); border-color: var(--lime-green); }
+    .page-section { display: none; } .page-section.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    @media (max-width: 991px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.show { transform: translateX(0); }
+      .main-content { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><i class="bi bi-wallet2"></i><div>Bendahara<br>Pondok</div></div>
+  <ul class="sidebar-menu">
+    <li><a class="nav-link active" data-page="beranda"><i class="bi bi-grid-1x2"></i> Dashboard</a></li>
+    <li><a class="nav-link" data-page="cek"><i class="bi bi-search"></i> Cek Kas Santri</a></li>
+    <li><a class="nav-link" data-page="admin"><i class="bi bi-shield-lock"></i> Login Admin</a></li>
+  </ul>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+  <button class="btn btn-light d-lg-none mb-3 shadow-sm" id="btn-toggle-sidebar"><i class="bi bi-list"></i> Menu</button>
+
+  <!-- ============ BERANDA ============ -->
+  <section id="page-beranda" class="page-section active">
+    <div class="welcome-banner">
+      <h3>Assalamu'alaikum, Bendahara!</h3>
+      <p class="mb-0">Berikut adalah ringkasan keuangan kas angkatan hari ini.</p>
+    </div>
+    <div class="row g-3 mb-4">
+      <div class="col-md-4"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Total Kas Masuk</span><div class="kpi-icon icon-green"><i class="bi bi-arrow-down-left"></i></div></div><h2 class="kpi-value" id="stat-masuk">Memuat...</h2></div></div>
+      <div class="col-md-4"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Total Pengeluaran</span><div class="kpi-icon icon-red"><i class="bi bi-arrow-up-right"></i></div></div><h2 class="kpi-value" id="stat-keluar">Memuat...</h2></div></div>
+      <div class="col-md-4"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Saldo Saat Ini</span><div class="kpi-icon icon-blue"><i class="bi bi-wallet2"></i></div></div><h2 class="kpi-value" id="stat-saldo">Memuat...</h2></div></div>
+    </div>
+    <div class="custom-card">
+      <div class="custom-card-header"><i class="bi bi-clock-history me-2"></i>Riwayat Pengeluaran Terakhir</div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th class="ps-4">Tanggal</th><th>Keterangan</th><th class="text-end pe-4">Nominal</th></tr></thead>
+          <tbody id="tbody-riwayat"><tr><td colspan="3" class="text-center py-4">Memuat data...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CEK KAS ============ -->
+  <section id="page-cek" class="page-section">
+    <div class="custom-card mb-4" style="max-width: 600px;">
+      <div class="custom-card-header">Pencarian Data Santri</div>
+      <div class="p-4">
+        <form id="form-cek" class="d-flex gap-2">
+          <input type="text" class="form-control" id="input-nama-cek" placeholder="Masukkan nama santri..." required>
+          <button class="btn btn-lime" type="submit"><i class="bi bi-search"></i> Cari</button>
+        </form>
+      </div>
+    </div>
+    <div id="hasil-cek"></div>
+  </section>
+
+  <!-- ============ ADMIN ============ -->
+  <section id="page-admin" class="page-section">
+    <div id="admin-login-box" class="custom-card" style="max-width: 400px;">
+      <div class="custom-card-header bg-dark text-white border-0"><i class="bi bi-lock-fill me-2"></i>Akses Terbatas</div>
+      <div class="p-4">
+        <form id="form-login">
+          <div class="mb-3"><label class="form-label text-muted">Password Admin</label><input type="password" class="form-control" id="input-password" required></div>
+          <button class="btn btn-lime w-100" type="submit" id="btn-login">Masuk</button>
+          <div id="login-msg" class="text-danger small mt-2 text-center"></div>
+        </form>
+      </div>
+    </div>
+
+    <div id="admin-panel" style="display:none">
+      <div class="row g-4">
+        <!-- Form Pemasukan -->
+        <div class="col-lg-6">
+          <div class="custom-card h-100">
+            <div class="custom-card-header text-success"><i class="bi bi-box-arrow-in-down me-2"></i>Input Pemasukan</div>
+            <div class="p-4">
+              <form id="form-pemasukan">
+                <div class="mb-2"><label class="form-label">Tanggal</label><input type="date" class="form-control" id="p-tanggal" required></div>
+                <div class="mb-2"><label class="form-label">Nominal (Rp)</label><input type="number" class="form-control" id="p-nominal" min="0" required></div>
+                <div class="mb-2"><label class="form-label">Nama Pengirim</label><input type="text" class="form-control" id="p-pengirim" required></div>
+                <div class="mb-2">
+                  <label class="form-label">Nama Santri</label>
+                  <input type="text" class="form-control" id="p-santri-nama" list="list-santri" placeholder="Ketik nama..." required>
+                  <datalist id="list-santri"></datalist>
+                  <small class="text-success fw-bold" id="santri-info"></small>
+                </div>
+                <div class="mb-2"><label class="form-label">Keterangan</label><input type="text" class="form-control" id="p-keterangan"></div>
+                <div class="mb-3"><label class="form-label">Bukti (Gambar)</label><input type="file" class="form-control" id="p-bukti" accept="image/*"></div>
+                <button class="btn btn-lime w-100" type="submit" id="btn-pemasukan"><i class="bi bi-save me-1"></i> Simpan Pemasukan</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <!-- Form Pengeluaran -->
+        <div class="col-lg-6">
+          <div class="custom-card h-100">
+            <div class="custom-card-header text-danger"><i class="bi bi-box-arrow-up-right me-2"></i>Input Pengeluaran</div>
+            <div class="p-4">
+              <form id="form-pengeluaran">
+                <div class="mb-2"><label class="form-label">Tanggal</label><input type="date" class="form-control" id="k-tanggal" required></div>
+                <div class="mb-2"><label class="form-label">Nominal (Rp)</label><input type="number" class="form-control" id="k-nominal" min="0" required></div>
+                <div class="mb-3"><label class="form-label">Keterangan</label><textarea class="form-control" id="k-keterangan" rows="4" required></textarea></div>
+                <button class="btn btn-dark w-100" type="submit" id="btn-pengeluaran" style="border-radius: 8px; padding: 0.6rem;"><i class="bi bi-save me-1"></i> Simpan Pengeluaran</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // =========================================================
+  // 1. GANTI URL DI BAWAH INI DENGAN URL /exec KAMU
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbyKD8Lzc7EMi-F97ldh_KXKzbm1jD1RSu8R4kagaNndAooHM0hX5eachezJCfNk8DA/exec';
+  // =========================================================
+
+  // --- FUNGSI BANTUAN ---
+  function rupiah(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
+
+  // --- NAVIGASI SPA ---
+  const navLinks = document.querySelectorAll('.nav-link[data-page]');
+  navLinks.forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const page = link.dataset.page;
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      navLinks.forEach(l => l.classList.remove('active')); link.classList.add('active');
+      if(window.innerWidth < 992) document.getElementById('sidebar').classList.remove('show');
+      if (page === 'beranda') loadDashboard(); if (page === 'admin') loadSantriList();
+    });
+  });
+  document.getElementById('btn-toggle-sidebar').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('show'));
+
+  // =========================================================
+  // 2. TRIK AJAIB: FETCH API (JSONP & NO-CORS)
+  // =========================================================
+  
+  // Fungsi GET (Ambil Data) - Menggunakan JSONP
+  function fetchAPI(action, params = {}) {
+    return new Promise((resolve, reject) => {
+      const callbackName = 'jsonp_' + Math.round(100000 * Math.random());
+      let url = `${GAS_URL}?action=${action}&callback=${callbackName}`;
+      
+      for (let key in params) {
+        if (params[key]) url += `&${key}=${encodeURIComponent(params[key])}`;
+      }
+
+      window[callbackName] = function(data) {
+        delete window[callbackName];
+        document.body.removeChild(script);
+        resolve(data);
+      };
+
+      const script = document.createElement('script');
+      script.src = url;
+      script.onerror = () => {
+        delete window[callbackName];
+        document.body.removeChild(script);
+        reject(new Error('Gagal mengambil data. Cek URL /exec atau koneksi internet.'));
+      };
+      document.body.appendChild(script);
+    });
+  }
+
+  // Fungsi POST (Kirim Data) - Menggunakan no-cors
+  async function postAPI(action, payload) {
+    try {
+      await fetch(GAS_URL, {
+        method: 'POST',
+        mode: 'no-cors', 
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ action, payload })
+      });
+      return { success: true }; // Anggap sukses karena browser membatasi pembacaan response no-cors
+    } catch (err) {
+      return { success: false, error: err.message };
+    }
+  }
+
+  // =========================================================
+  // 3. LOGIKA APLIKASI
+  // =========================================================
+
+  // Load Dashboard
+  async function loadDashboard() {
+    try {
+      const data = await fetchAPI('getDashboard');
+      document.getElementById('stat-masuk').textContent  = rupiah(data.totalMasuk);
+      document.getElementById('stat-keluar').textContent = rupiah(data.totalKeluar);
+      document.getElementById('stat-saldo').textContent  = rupiah(data.saldo);
+      const tbody = document.getElementById('tbody-riwayat');
+      if (!data.riwayatKeluar || !data.riwayatKeluar.length) { tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4">Belum ada data.</td></tr>'; return; }
+      tbody.innerHTML = data.riwayatKeluar.map(r => `<tr><td class="ps-4">${r.tanggal}</td><td>${r.keterangan}</td><td class="text-end pe-4 text-danger">-${rupiah(r.nominal)}</td></tr>`).join('');
+    } catch (err) { alert("Error Dashboard: " + err.message); }
+  }
+
+  // Cek Kas Santri
+  document.getElementById('form-cek').addEventListener('submit', async e => {
+    e.preventDefault(); 
+    const nama = document.getElementById('input-nama-cek').value;
+    const box = document.getElementById('hasil-cek'); 
+    box.innerHTML = '<div class="text-muted"><span class="spinner-border spinner-border-sm"></span> Mencari...</div>';
+    
+    try {
+      const list = await fetchAPI('searchSantri', { nama });
+      if (!list.length) { box.innerHTML = '<div class="alert alert-warning border-0">Data santri tidak ditemukan.</div>'; return; }
+      box.innerHTML = list.map(s => `
+        <div class="custom-card mb-3">
+          <div class="p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div><h5 class="mb-1 fw-bold text-dark">${s.nama}</h5><span class="badge bg-secondary">${s.kelas}</span></div>
+              <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">${s.keterangan || 'Aktif'}</span>
+            </div>
+            <div class="row text-center bg-light rounded p-3">
+              <div class="col-4 border-end"><small class="text-muted d-block mb-1">Target Kas</small><span class="fw-bold">${rupiah(s.totalKas)}</span></div>
+              <div class="col-4 border-end"><small class="text-muted d-block mb-1">Sudah Dibayar</small><span class="fw-bold text-success">${rupiah(s.sudahDibayar)}</span></div>
+              <div class="col-4"><small class="text-muted d-block mb-1">Tanggungan</small><span class="fw-bold text-danger">${rupiah(s.tanggungan)}</span></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    } catch (err) { box.innerHTML = `<div class="alert alert-danger">${err.message}</div>`; }
+  });
+
+  // Login Admin
+  document.getElementById('form-login').addEventListener('submit', async e => {
+    e.preventDefault(); 
+    const pwd = document.getElementById('input-password').value;
+    const btn = document.getElementById('btn-login'); 
+    btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Memeriksa...';
+    
+    try {
+      const res = await fetchAPI('loginAdmin', { password: pwd });
+      if (res.success) { 
+        document.getElementById('admin-login-box').style.display = 'none'; 
+        document.getElementById('admin-panel').style.display = 'block'; 
+        loadSantriList(); 
+      } else { 
+        document.getElementById('login-msg').textContent = 'Password salah!'; 
+        btn.disabled = false; btn.innerHTML = 'Masuk';
+      }
+    } catch (err) { 
+      document.getElementById('login-msg').textContent = 'Error koneksi.'; 
+      btn.disabled = false; btn.innerHTML = 'Masuk';
+    }
+  });
+
+  // Load Daftar Santri (Autocomplete)
+  let santriCache = [];
+  async function loadSantriList() {
+    try {
+      santriCache = await fetchAPI('getSantriList');
+      document.getElementById('list-santri').innerHTML = santriCache.map(s => `<option value="${s.nama}">${s.kelas}</option>`).join('');
+    } catch (err) { console.log("Gagal load santri", err); }
+  }
+
+  document.getElementById('p-santri-nama').addEventListener('input', e => {
+    const found = santriCache.find(s => s.nama.toLowerCase() === e.target.value.trim().toLowerCase());
+    document.getElementById('santri-info').textContent = found ? `Kelas ${found.kelas} • Sisa: ${rupiah(found.tanggungan)}` : '';
+  });
+
+  // Submit Pemasukan
+  document.getElementById('form-pemasukan').addEventListener('submit', async e => {
+    e.preventDefault(); 
+    const found = santriCache.find(s => s.nama.toLowerCase() === document.getElementById('p-santri-nama').value.trim().toLowerCase());
+    if (!found) return alert('Santri tidak valid! Pilih dari daftar.');
+    
+    const btn = document.getElementById('btn-pemasukan'); 
+    btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Menyimpan...';
+    const file = document.getElementById('p-bukti').files[0];
+    
+    const send = async (b64, name, type) => {
+      const payload = { 
+        tanggal: document.getElementById('p-tanggal').value, 
+        nominal: document.getElementById('p-nominal').value, 
+        pengirim: document.getElementById('p-pengirim').value, 
+        santriNama: found.nama, 
+        santriKelas: found.kelas, 
+        keterangan: document.getElementById('p-keterangan').value, 
+        fileBase64: b64, fileName: name, mimeType: type 
+      };
+      
+      const res = await postAPI('addPemasukan', payload);
+      if (res.success) {
+        alert('Pemasukan berhasil disimpan!');
+        document.getElementById('form-pemasukan').reset();
+        document.getElementById('santri-info').textContent = '';
+        loadSantriList(); // Refresh cache tanggungan
+        loadDashboard(); // Refresh dashboard di belakang layar
+      } else { alert('Gagal menyimpan: ' + res.error); }
+      
+      btn.disabled = false; btn.innerHTML = '<i class="bi bi-save me-1"></i> Simpan Pemasukan';
+    };
+    
+    if (file) { 
+      const r = new FileReader(); 
+      r.onload = ev => send(ev.target.result.split(',')[1], file.name, file.type); 
+      r.readAsDataURL(file); 
+    } else { 
+      send(null, null, null); 
+    }
+  });
+
+  // Submit Pengeluaran
+  document.getElementById('form-pengeluaran').addEventListener('submit', async e => {
+    e.preventDefault(); 
+    const btn = document.getElementById('btn-pengeluaran'); 
+    btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Menyimpan...';
+    
+    const payload = { 
+      tanggal: document.getElementById('k-tanggal').value, 
+      nominal: document.getElementById('k-nominal').value, 
+      keterangan: document.getElementById('k-keterangan').value 
+    };
+    
+    const res = await postAPI('addPengeluaran', payload);
+    if (res.success) {
+      alert('Pengeluaran berhasil disimpan!');
+      document.getElementById('form-pengeluaran').reset();
+      loadDashboard(); // Refresh dashboard di belakang layar
+    } else { alert('Gagal menyimpan: ' + res.error); }
+    
+    btn.disabled = false; btn.innerHTML = '<i class="bi bi-save me-1"></i> Simpan Pengeluaran';
+  });
+
+  // --- INIT ---
+  document.getElementById('p-tanggal').valueAsDate = new Date(); 
+  document.getElementById('k-tanggal').valueAsDate = new Date(); 
+  loadDashboard();
+
+</script>
+</body>
+</html>
