@@ -77,20 +77,49 @@
       <p class="mb-0">Berikut adalah ringkasan keuangan kas angkatan hari ini.</p>
     </div>
     <div class="row g-3 mb-4">
-      <div class="col-md-4"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Total Kas Masuk</span><div class="kpi-icon icon-green"><i class="bi bi-arrow-down-left"></i></div></div><h2 class="kpi-value" id="stat-masuk">Memuat...</h2></div></div>
-      <div class="col-md-4"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Total Pengeluaran</span><div class="kpi-icon icon-red"><i class="bi bi-arrow-up-right"></i></div></div><h2 class="kpi-value" id="stat-keluar">Memuat...</h2></div></div>
-      <div class="col-md-4"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Saldo Saat Ini</span><div class="kpi-icon icon-blue"><i class="bi bi-wallet2"></i></div></div><h2 class="kpi-value" id="stat-saldo">Memuat...</h2></div></div>
-    </div>
-    <div class="custom-card">
-      <div class="custom-card-header"><i class="bi bi-clock-history me-2"></i>Riwayat Pengeluaran Terakhir</div>
-      <div class="table-responsive">
-        <table class="table table-hover mb-0">
-          <thead><tr><th class="ps-4">Tanggal</th><th>Keterangan</th><th class="text-end pe-4">Nominal</th></tr></thead>
-          <tbody id="tbody-riwayat"><tr><td colspan="3" class="text-center py-4">Memuat data...</td></tr></tbody>
-        </table>
+           <!-- Kotak 1: Total Target -->
+      <div class="col-md-3">
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="text-muted">Total Target Kas</span>
+            <div class="kpi-icon icon-blue"><i class="bi bi-bullseye"></i></div>
+          </div>
+          <h2 class="kpi-value" id="stat-target">Memuat...</h2>
+        </div>
       </div>
-    </div>
-  </section>
+      
+      <!-- Kotak 2: Total Terkumpul -->
+      <div class="col-md-3">
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="text-muted">Kas Terkumpul</span>
+            <div class="kpi-icon icon-green"><i class="bi bi-arrow-down-left"></i></div>
+          </div>
+          <h2 class="kpi-value" id="stat-terkumpul">Memuat...</h2>
+        </div>
+      </div>
+      
+      <!-- Kotak 3: Total Pengeluaran -->
+      <div class="col-md-3">
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="text-muted">Pengeluaran</span>
+            <div class="kpi-icon icon-red"><i class="bi bi-arrow-up-right"></i></div>
+          </div>
+          <h2 class="kpi-value" id="stat-keluar">Memuat...</h2>
+        </div>
+      </div>
+      
+      <!-- Kotak 4: Saldo -->
+      <div class="col-md-3">
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="text-muted">Saldo Saat Ini</span>
+            <div class="kpi-icon icon-green" style="background:#fef08a; color:#854d0e;"><i class="bi bi-wallet2"></i></div>
+          </div>
+          <h2 class="kpi-value" id="stat-saldo">Memuat...</h2>
+        </div>
+      </div>
 
   <!-- ============ CEK KAS ============ -->
   <section id="page-cek" class="page-section">
@@ -237,16 +266,31 @@
   // =========================================================
 
   // Load Dashboard
-  async function loadDashboard() {
+    async function loadDashboard() {
     try {
       const data = await fetchAPI('getDashboard');
-      document.getElementById('stat-masuk').textContent  = rupiah(data.totalMasuk);
-      document.getElementById('stat-keluar').textContent = rupiah(data.totalKeluar);
-      document.getElementById('stat-saldo').textContent  = rupiah(data.saldo);
+      
+      // Update 4 Kotak KPI
+      document.getElementById('stat-target').textContent    = rupiah(data.totalTarget);
+      document.getElementById('stat-terkumpul').textContent = rupiah(data.totalTerkumpul);
+      document.getElementById('stat-keluar').textContent    = rupiah(data.totalKeluar);
+      document.getElementById('stat-saldo').textContent     = rupiah(data.saldo);
+
       const tbody = document.getElementById('tbody-riwayat');
-      if (!data.riwayatKeluar || !data.riwayatKeluar.length) { tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4">Belum ada data.</td></tr>'; return; }
-      tbody.innerHTML = data.riwayatKeluar.map(r => `<tr><td class="ps-4">${r.tanggal}</td><td>${r.keterangan}</td><td class="text-end pe-4 text-danger">-${rupiah(r.nominal)}</td></tr>`).join('');
-    } catch (err) { alert("Error Dashboard: " + err.message); }
+      if (!data.riwayatKeluar || !data.riwayatKeluar.length) { 
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4">Belum ada data pengeluaran.</td></tr>'; 
+        return; 
+      }
+      tbody.innerHTML = data.riwayatKeluar.map(r => `
+        <tr>
+          <td class="ps-4">${r.tanggal}</td>
+          <td>${r.keterangan}</td>
+          <td class="text-end pe-4 text-danger">-${rupiah(r.nominal)}</td>
+        </tr>
+      `).join('');
+    } catch (err) { 
+      console.error("Error Dashboard: ", err); 
+    }
   }
 
   // Cek Kas Santri
