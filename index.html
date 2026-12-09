@@ -4,10 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bendahara Angkatan Pondok</title>
+  
   <!-- Bootstrap 5 & Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- TAMBAHAN: Chart.js untuk Grafik -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   
   <style>
     :root { --dark-green: #0b2e20; --primary-green: #16653f; --lime-green: #84cc16; --bg-body: #f4f7f6; }
@@ -35,15 +39,15 @@
     
     /* TABLES & CARDS */
     .custom-card { background: #fff; border-radius: 16px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.02); overflow: hidden; }
-    .custom-card-header { background: #fff; padding: 1.25rem 1.5rem; border-bottom: 1px solid #f1f5f9; font-weight: 600; }
+    .custom-card-header { background: #fff; padding: 1.25rem 1.5rem; border-bottom: 1px solid #f1f5f9; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
     .table-hover tbody tr:hover { background-color: #f8fafc; }
-    .table th { color: var(--text-muted); font-weight: 500; font-size: 0.85rem; text-transform: uppercase; border-bottom: 1px solid #e5e7eb;}
+    .table th { color: #6b7280; font-weight: 500; font-size: 0.85rem; text-transform: uppercase; border-bottom: 1px solid #e5e7eb; }
     
     /* BUTTONS & FORMS */
     .btn-lime { background-color: var(--lime-green); color: var(--dark-green); font-weight: 600; border: none; border-radius: 8px; padding: 0.6rem 1.2rem; }
     .btn-lime:hover { background-color: #65a30d; color: #fff; }
-    .form-control { border-radius: 8px; border: 1px solid #e5e7eb; padding: 0.6rem 1rem; }
-    .form-control:focus { box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.2); border-color: var(--lime-green); }
+    .form-control, .form-select { border-radius: 8px; border: 1px solid #e5e7eb; padding: 0.6rem 1rem; }
+    .form-control:focus, .form-select:focus { box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.2); border-color: var(--lime-green); }
     .page-section { display: none; } .page-section.active { display: block; animation: fadeIn 0.3s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     
@@ -61,6 +65,7 @@
   <div class="sidebar-brand"><i class="bi bi-wallet2"></i><div>Bendahara<br>Pondok</div></div>
   <ul class="sidebar-menu">
     <li><a class="nav-link active" data-page="beranda"><i class="bi bi-grid-1x2"></i> Dashboard</a></li>
+    <li><a class="nav-link" data-page="riwayat"><i class="bi bi-list-ul"></i> Riwayat Kas Masuk</a></li>
     <li><a class="nav-link" data-page="cek"><i class="bi bi-search"></i> Cek Kas Santri</a></li>
     <li><a class="nav-link" data-page="admin"><i class="bi bi-shield-lock"></i> Login Admin</a></li>
   </ul>
@@ -70,7 +75,7 @@
 <main class="main-content">
   <button class="btn btn-light d-lg-none mb-3 shadow-sm" id="btn-toggle-sidebar"><i class="bi bi-list"></i> Menu</button>
 
-  <!-- ============ BERANDA ============ -->
+  <!-- ============ BERANDA (DASHBOARD) ============ -->
   <section id="page-beranda" class="page-section active">
     <div class="welcome-banner">
       <h3>Assalamu'alaikum, Bendahara!</h3>
@@ -93,13 +98,54 @@
       </div>
     </div>
 
-    <!-- TABEL RIWAYAT -->
+    <!-- GRAFIK & TABEL -->
+    <div class="row g-4 mb-4">
+      <!-- Kolom Kiri: Grafik -->
+      <div class="col-lg-5">
+        <div class="custom-card h-100">
+          <div class="custom-card-header"><i class="bi bi-bar-chart-line me-2"></i>Grafik Kas Bulanan</div>
+          <div class="p-4">
+            <canvas id="kasChart" height="250"></canvas>
+          </div>
+        </div>
+      </div>
+      <!-- Kolom Kanan: Riwayat Pengeluaran -->
+      <div class="col-lg-7">
+        <div class="custom-card h-100">
+          <div class="custom-card-header"><i class="bi bi-clock-history me-2"></i>Riwayat Pengeluaran Terakhir</div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th class="ps-4">Tanggal</th><th>Keterangan</th><th class="text-end pe-4">Nominal</th></tr></thead>
+              <tbody id="tbody-riwayat"><tr><td colspan="3" class="text-center py-4">Memuat data...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RIWAYAT KAS MASUK ============ -->
+  <section id="page-riwayat" class="page-section">
     <div class="custom-card">
-      <div class="custom-card-header"><i class="bi bi-clock-history me-2"></i>Riwayat Pengeluaran Terakhir</div>
+      <div class="custom-card-header">
+        <span><i class="bi bi-list-ul me-2"></i>Riwayat Kas Masuk</span>
+        <button class="btn btn-sm btn-outline-success" onclick="downloadCSV('tabel-pemasukan', 'Riwayat_Kas_Masuk')">
+          <i class="bi bi-file-earmark-excel"></i> Ekspor CSV
+        </button>
+      </div>
       <div class="table-responsive">
-        <table class="table table-hover mb-0">
-          <thead><tr><th class="ps-4">Tanggal</th><th>Keterangan</th><th class="text-end pe-4">Nominal</th></tr></thead>
-          <tbody id="tbody-riwayat"><tr><td colspan="3" class="text-center py-4">Memuat data...</td></tr></tbody>
+        <table class="table table-hover mb-0" id="tabel-pemasukan">
+          <thead>
+            <tr>
+              <th class="ps-4">Tanggal</th>
+              <th>Pengirim</th>
+              <th>Untuk Santri</th>
+              <th>Keterangan</th>
+              <th class="text-end">Nominal</th>
+              <th class="text-center pe-4">Bukti</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-pemasukan"><tr><td colspan="6" class="text-center py-4">Memuat data...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -107,12 +153,28 @@
 
   <!-- ============ CEK KAS ============ -->
   <section id="page-cek" class="page-section">
-    <div class="custom-card mb-4" style="max-width: 600px;">
+    <div class="custom-card mb-4" style="max-width: 700px;">
       <div class="custom-card-header">Pencarian Data Santri</div>
       <div class="p-4">
-        <form id="form-cek" class="d-flex gap-2">
-          <input type="text" class="form-control" id="input-nama-cek" placeholder="Masukkan nama santri..." required>
-          <button class="btn btn-lime" type="submit"><i class="bi bi-search"></i> Cari</button>
+        <form id="form-cek" class="row g-2">
+          <div class="col-md-5">
+            <input type="text" class="form-control" id="input-nama-cek" placeholder="Nama santri..." required>
+          </div>
+          <div class="col-md-4">
+            <select class="form-select" id="filter-kelas">
+              <option value="">Semua Kelas</option>
+              <option value="SLTP A">SLTP A</option>
+              <option value="SLTP B">SLTP B</option>
+              <option value="SLTP C">SLTP C</option>
+              <option value="SLTA A">SLTA A</option>
+              <option value="SLTA B">SLTA B</option>
+              <option value="SLTA C">SLTA C</option>
+              <option value="SLTA D">SLTA D</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <button class="btn btn-lime w-100" type="submit"><i class="bi bi-search"></i> Cari</button>
+          </div>
         </form>
       </div>
     </div>
@@ -134,7 +196,6 @@
 
     <div id="admin-panel" style="display:none">
       <div class="row g-4">
-        <!-- Form Pemasukan -->
         <div class="col-lg-6">
           <div class="custom-card h-100">
             <div class="custom-card-header text-success"><i class="bi bi-box-arrow-in-down me-2"></i>Input Pemasukan</div>
@@ -156,7 +217,6 @@
             </div>
           </div>
         </div>
-        <!-- Form Pengeluaran -->
         <div class="col-lg-6">
           <div class="custom-card h-100">
             <div class="custom-card-header text-danger"><i class="bi bi-box-arrow-up-right me-2"></i>Input Pengeluaran</div>
@@ -181,7 +241,6 @@
   const GAS_URL = 'https://script.google.com/macros/s/AKfycbyKD8Lzc7EMi-F97ldh_KXKzbm1jD1RSu8R4kagaNndAooHM0hX5eachezJCfNk8DA/exec';
   // =========================================================
 
-  // --- FUNGSI BANTUAN ---
   function rupiah(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
 
   // --- NAVIGASI SPA ---
@@ -194,77 +253,45 @@
       document.getElementById('page-' + page).classList.add('active');
       navLinks.forEach(l => l.classList.remove('active')); link.classList.add('active');
       if(window.innerWidth < 992) document.getElementById('sidebar').classList.remove('show');
-      if (page === 'beranda') loadDashboard(); if (page === 'admin') loadSantriList();
+      if (page === 'beranda') loadDashboard(); 
+      if (page === 'admin') loadSantriList();
+      if (page === 'riwayat') loadPemasukanList();
     });
   });
   document.getElementById('btn-toggle-sidebar').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('show'));
 
-  // =========================================================
-  // 2. TRIK AJAIB: FETCH API (JSONP & NO-CORS)
-  // =========================================================
-  
-  // Fungsi GET (Ambil Data) - Menggunakan JSONP
+  // --- API FETCH ---
   function fetchAPI(action, params = {}) {
     return new Promise((resolve, reject) => {
       const callbackName = 'jsonp_' + Math.round(100000 * Math.random());
-      // Tambahan &t= waktu biar browser gak nyimpen cache
       let url = `${GAS_URL}?action=${action}&callback=${callbackName}&t=${new Date().getTime()}`;
-      
-      for (let key in params) {
-        if (params[key]) url += `&${key}=${encodeURIComponent(params[key])}`;
-      }
-
-      // Di sini saya ubah jadi 30000 (30 detik)
+      for (let key in params) { if (params[key]) url += `&${key}=${encodeURIComponent(params[key])}`; }
       const timeoutId = setTimeout(() => {
-        delete window[callbackName];
-        if (document.body.contains(script)) document.body.removeChild(script);
-        reject(new Error('Waktu habis. Koneksi lambat.'));
+        delete window[callbackName]; if (document.body.contains(script)) document.body.removeChild(script);
+        reject(new Error('Waktu habis.'));
       }, 30000); 
-
       window[callbackName] = function(data) {
-        clearTimeout(timeoutId);
-        delete window[callbackName];
-        if (document.body.contains(script)) document.body.removeChild(script);
-        resolve(data);
+        clearTimeout(timeoutId); delete window[callbackName]; if (document.body.contains(script)) document.body.removeChild(script); resolve(data);
       };
-
       const script = document.createElement('script');
       script.src = url;
-      script.onerror = () => {
-        clearTimeout(timeoutId);
-        delete window[callbackName];
-        if (document.body.contains(script)) document.body.removeChild(script);
-        reject(new Error('Gagal mengambil data.'));
-      };
+      script.onerror = () => { clearTimeout(timeoutId); delete window[callbackName]; if (document.body.contains(script)) document.body.removeChild(script); reject(new Error('Gagal mengambil data.')); };
       document.body.appendChild(script);
     });
   }
 
-  // Fungsi POST (Kirim Data) - Menggunakan no-cors
   async function postAPI(action, payload) {
     try {
-      await fetch(GAS_URL, {
-        method: 'POST',
-        mode: 'no-cors', 
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ action, payload })
-      });
+      await fetch(GAS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action, payload }) });
       return { success: true }; 
-    } catch (err) {
-      return { success: false, error: err.message };
-    }
+    } catch (err) { return { success: false, error: err.message }; }
   }
 
-  // =========================================================
-  // 3. LOGIKA APLIKASI
-  // =========================================================
-
-  // Load Dashboard
-    async function loadDashboard() {
+  // --- DASHBOARD & CHART ---
+  let myChart = null;
+  async function loadDashboard() {
     try {
       const data = await fetchAPI('getDashboard');
-      
-      // Update 4 Kotak KPI
       document.getElementById('stat-target').textContent    = rupiah(data.totalTarget);
       document.getElementById('stat-terkumpul').textContent = rupiah(data.totalTerkumpul);
       document.getElementById('stat-keluar').textContent    = rupiah(data.totalKeluar);
@@ -272,36 +299,94 @@
 
       const tbody = document.getElementById('tbody-riwayat');
       if (!data.riwayatKeluar || !data.riwayatKeluar.length) { 
-        tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4">Belum ada data pengeluaran.</td></tr>'; 
-        return; 
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4">Belum ada data.</td></tr>'; 
+      } else {
+        tbody.innerHTML = data.riwayatKeluar.map(r => `
+          <tr><td class="ps-4">${r.tanggal}</td><td>${r.keterangan}</td><td class="text-end pe-4 text-danger">-${rupiah(r.nominal)}</td></tr>
+        `).join('');
       }
-      tbody.innerHTML = data.riwayatKeluar.map(r => `
-        <tr>
-          <td class="ps-4">${r.tanggal}</td>
-          <td>${r.keterangan}</td>
-          <td class="text-end pe-4 text-danger">-${rupiah(r.nominal)}</td>
-        </tr>
-      `).join('');
+
+      // Load Chart Data
+      const chartData = await fetchAPI('getChartData');
+      renderChart(chartData);
+
     } catch (err) { 
       console.error("Error Dashboard: ", err); 
-      // KODE BARU: Tampilkan pesan error di layar jika gagal memuat
-      document.getElementById('stat-target').textContent = 'Gagal';
-      document.getElementById('stat-terkumpul').textContent = 'Gagal';
-      document.getElementById('stat-keluar').textContent = 'Gagal';
-      document.getElementById('stat-saldo').textContent = 'Gagal';
-      alert("Gagal mengambil data. Pastikan internet lancar dan URL /exec sudah benar.");
     }
   }
 
-  // Cek Kas Santri
+  function renderChart(data) {
+    const ctx = document.getElementById('kasChart').getContext('2d');
+    if (myChart) myChart.destroy();
+    myChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: data.labels,
+        datasets: [
+          { label: 'Kas Masuk', data: data.masuk, backgroundColor: '#84cc16' },
+          { label: 'Pengeluaran', data: data.keluar, backgroundColor: '#ef4444' }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+    });
+  }
+
+  // --- RIWAYAT PEMASUKAN & EXPORT CSV ---
+  async function loadPemasukanList() {
+    const tbody = document.getElementById('tbody-pemasukan');
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4"><span class="spinner-border spinner-border-sm"></span> Memuat data...</td></tr>';
+    try {
+      const list = await fetchAPI('getPemasukanList');
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4">Belum ada pemasukan.</td></tr>'; return; }
+      
+      tbody.innerHTML = list.map(r => `
+        <tr>
+          <td class="ps-4">${r.tanggal}</td>
+          <td>${r.pengirim}</td>
+          <td><span class="badge bg-success bg-opacity-10 text-success">${r.santri}</span></td>
+          <td>${r.keterangan || '-'}</td>
+          <td class="text-end text-success fw-bold">+${rupiah(r.nominal)}</td>
+          <td class="text-center pe-4">
+            ${r.linkBukti ? `<a href="${r.linkBukti}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-image"></i> Lihat</a>` : '-'}
+          </td>
+        </tr>
+      `).join('');
+    } catch (err) { tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">Gagal memuat data.</td></tr>`; }
+  }
+
+  function downloadCSV(tableId, filename) {
+    const table = document.getElementById(tableId);
+    let csvContent = "";
+    for (let i = 0; i < table.rows.length; i++) {
+      let rowData = [];
+      // Ambil 5 kolom pertama (abaikan kolom bukti gambar)
+      for (let j = 0; j < table.rows[i].cells.length - 1; j++) {
+        let text = table.rows[i].cells[j].innerText.replace(/(\r\n|\n|\r)/gm, " ").replace(/"/g, '""');
+        rowData.push(`"${text}"`);
+      }
+      csvContent += rowData.join(",") + "\r\n";
+    }
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", filename + ".csv");
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  // --- CEK KAS (Dengan Filter Kelas) ---
   document.getElementById('form-cek').addEventListener('submit', async e => {
     e.preventDefault(); 
     const nama = document.getElementById('input-nama-cek').value;
+    const kelas = document.getElementById('filter-kelas').value;
     const box = document.getElementById('hasil-cek'); 
     box.innerHTML = '<div class="text-muted"><span class="spinner-border spinner-border-sm"></span> Mencari...</div>';
     
     try {
-      const list = await fetchAPI('searchSantri', { nama });
+      const list = await fetchAPI('searchSantri', { nama, kelas });
       if (!list.length) { box.innerHTML = '<div class="alert alert-warning border-0">Data santri tidak ditemukan.</div>'; return; }
       box.innerHTML = list.map(s => `
         <div class="custom-card mb-3">
@@ -321,13 +406,12 @@
     } catch (err) { box.innerHTML = `<div class="alert alert-danger">${err.message}</div>`; }
   });
 
-  // Login Admin
+  // --- ADMIN LOGIC ---
   document.getElementById('form-login').addEventListener('submit', async e => {
     e.preventDefault(); 
     const pwd = document.getElementById('input-password').value;
     const btn = document.getElementById('btn-login'); 
-    btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Memeriksa...';
-    
+    btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
     try {
       const res = await fetchAPI('loginAdmin', { password: pwd });
       if (res.success) { 
@@ -335,16 +419,11 @@
         document.getElementById('admin-panel').style.display = 'block'; 
         loadSantriList(); 
       } else { 
-        document.getElementById('login-msg').textContent = 'Password salah!'; 
-        btn.disabled = false; btn.innerHTML = 'Masuk';
+        document.getElementById('login-msg').textContent = 'Password salah!'; btn.disabled = false; btn.innerHTML = 'Masuk';
       }
-    } catch (err) { 
-      document.getElementById('login-msg').textContent = 'Error koneksi.'; 
-      btn.disabled = false; btn.innerHTML = 'Masuk';
-    }
+    } catch (err) { document.getElementById('login-msg').textContent = 'Error koneksi.'; btn.disabled = false; btn.innerHTML = 'Masuk'; }
   });
 
-  // Load Daftar Santri (Autocomplete)
   let santriCache = [];
   async function loadSantriList() {
     try {
@@ -358,67 +437,30 @@
     document.getElementById('santri-info').textContent = found ? `Kelas ${found.kelas} • Sisa: ${rupiah(found.tanggungan)}` : '';
   });
 
-  // Submit Pemasukan
   document.getElementById('form-pemasukan').addEventListener('submit', async e => {
     e.preventDefault(); 
     const found = santriCache.find(s => s.nama.toLowerCase() === document.getElementById('p-santri-nama').value.trim().toLowerCase());
     if (!found) return alert('Santri tidak valid! Pilih dari daftar.');
-    
-    const btn = document.getElementById('btn-pemasukan'); 
-    btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Menyimpan...';
+    const btn = document.getElementById('btn-pemasukan'); btn.disabled = true; btn.innerHTML = 'Menyimpan...';
     const file = document.getElementById('p-bukti').files[0];
-    
     const send = async (b64, name, type) => {
-      const payload = { 
-        tanggal: document.getElementById('p-tanggal').value, 
-        nominal: document.getElementById('p-nominal').value, 
-        pengirim: document.getElementById('p-pengirim').value, 
-        santriNama: found.nama, 
-        santriKelas: found.kelas, 
-        keterangan: document.getElementById('p-keterangan').value, 
-        fileBase64: b64, fileName: name, mimeType: type 
-      };
-      
+      const payload = { tanggal: document.getElementById('p-tanggal').value, nominal: document.getElementById('p-nominal').value, pengirim: document.getElementById('p-pengirim').value, santriNama: found.nama, santriKelas: found.kelas, keterangan: document.getElementById('p-keterangan').value, fileBase64: b64, fileName: name, mimeType: type };
       const res = await postAPI('addPemasukan', payload);
-      if (res.success) {
-        alert('Pemasukan berhasil disimpan!');
-        document.getElementById('form-pemasukan').reset();
-        document.getElementById('santri-info').textContent = '';
-        loadSantriList(); // Refresh cache tanggungan
-        loadDashboard(); // Refresh dashboard di belakang layar
-      } else { alert('Gagal menyimpan: ' + res.error); }
-      
+      if (res.success) { alert('Pemasukan disimpan!'); document.getElementById('form-pemasukan').reset(); document.getElementById('santri-info').textContent = ''; loadSantriList(); loadDashboard(); } 
+      else { alert('Gagal menyimpan.'); }
       btn.disabled = false; btn.innerHTML = '<i class="bi bi-save me-1"></i> Simpan Pemasukan';
     };
-    
-    if (file) { 
-      const r = new FileReader(); 
-      r.onload = ev => send(ev.target.result.split(',')[1], file.name, file.type); 
-      r.readAsDataURL(file); 
-    } else { 
-      send(null, null, null); 
-    }
+    if (file) { const r = new FileReader(); r.onload = ev => send(ev.target.result.split(',')[1], file.name, file.type); r.readAsDataURL(file); } 
+    else send(null, null, null);
   });
 
-  // Submit Pengeluaran
   document.getElementById('form-pengeluaran').addEventListener('submit', async e => {
     e.preventDefault(); 
-    const btn = document.getElementById('btn-pengeluaran'); 
-    btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Menyimpan...';
-    
-    const payload = { 
-      tanggal: document.getElementById('k-tanggal').value, 
-      nominal: document.getElementById('k-nominal').value, 
-      keterangan: document.getElementById('k-keterangan').value 
-    };
-    
+    const btn = document.getElementById('btn-pengeluaran'); btn.disabled = true; btn.innerHTML = 'Menyimpan...';
+    const payload = { tanggal: document.getElementById('k-tanggal').value, nominal: document.getElementById('k-nominal').value, keterangan: document.getElementById('k-keterangan').value };
     const res = await postAPI('addPengeluaran', payload);
-    if (res.success) {
-      alert('Pengeluaran berhasil disimpan!');
-      document.getElementById('form-pengeluaran').reset();
-      loadDashboard(); // Refresh dashboard di belakang layar
-    } else { alert('Gagal menyimpan: ' + res.error); }
-    
+    if (res.success) { alert('Pengeluaran disimpan!'); document.getElementById('form-pengeluaran').reset(); loadDashboard(); } 
+    else { alert('Gagal menyimpan.'); }
     btn.disabled = false; btn.innerHTML = '<i class="bi bi-save me-1"></i> Simpan Pengeluaran';
   });
 
@@ -426,7 +468,6 @@
   document.getElementById('p-tanggal').valueAsDate = new Date(); 
   document.getElementById('k-tanggal').valueAsDate = new Date(); 
   loadDashboard();
-
 </script>
 </body>
 </html>
