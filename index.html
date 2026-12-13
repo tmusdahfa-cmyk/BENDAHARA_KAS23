@@ -378,7 +378,7 @@
   }
 
   // --- CEK KAS (Dengan Filter Kelas) ---
-      document.getElementById('form-cek').addEventListener('submit', async e => {
+        document.getElementById('form-cek').addEventListener('submit', async e => {
     e.preventDefault(); 
     const nama = document.getElementById('input-nama-cek').value;
     const kelas = document.getElementById('filter-kelas').value;
@@ -414,6 +414,7 @@
           </div>
         `;
 
+        // PENTING: Kita pakai fungsi onclick JavaScript murni, bukan data-bs-toggle
         return `
         <div class="custom-card mb-3">
           <div class="p-4">
@@ -427,13 +428,13 @@
               <div class="col-4"><small class="text-muted d-block mb-1">Tanggungan</small><span class="fw-bold text-danger">${rupiah(s.tanggungan)}</span></div>
             </div>
             
-            <!-- Tombol Rincian Bulanan -->
-            <button class="btn btn-sm btn-outline-success w-100" type="button" data-bs-toggle="collapse" data-bs-target="#${uniqueId}">
+            <!-- Tombol Rincian Bulanan (Pakai JS Murni) -->
+            <button class="btn btn-sm btn-outline-success w-100" type="button" onclick="var el = document.getElementById('${uniqueId}'); el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';">
               <i class="bi bi-calendar3 me-1"></i> Lihat Rincian 36 Bulan
             </button>
             
-            <!-- Tabel Rincian (Tersembunyi) -->
-            <div class="collapse" id="${uniqueId}">
+            <!-- Tabel Rincian (Awalnya disembunyikan pakai style display:none) -->
+            <div id="${uniqueId}" style="display: none;">
               ${tabelBulanan}
             </div>
           </div>
