@@ -191,17 +191,16 @@
         <h4 class="fw-bold mb-1">LAPORAN TUNGGAKAN KAS</h4>
         <h5 id="judul-kelas-raport" class="text-muted"></h5>
       </div>
-      <table class="table table-bordered table-striped align-middle">
+            <table class="table table-bordered table-striped align-middle">
         <thead class="table-dark">
           <tr>
-            <th width="5%" class="text-center">No</th>
-            <th width="35%">Nama Santri</th>
-            <th width="40%">Bulan yang Belum Lunas</th>
-            <th width="20%" class="text-end">Total Tagihan</th>
+            <th width="10%" class="text-center">No</th>
+            <th width="60%">Nama Santri</th>
+            <th width="30%" class="text-end">Total Tagihan</th>
           </tr>
         </thead>
         <tbody id="tbody-raport">
-          <tr><td colspan="4" class="text-center text-muted">Silakan pilih kelas dan klik Tampilkan.</td></tr>
+          <tr><td colspan="3" class="text-center text-muted">Silakan pilih kelas dan klik Tampilkan.</td></tr>
         </tbody>
       </table>
     </div>
@@ -522,29 +521,29 @@
     btn.disabled = false; btn.innerHTML = '<i class="bi bi-save me-1"></i> Simpan Pengeluaran';
   });
 
-  async function loadRaport() {
+    async function loadRaport() {
     const kelas = document.getElementById('pilih-kelas-raport').value;
     document.getElementById('judul-kelas-raport').textContent = "Kelas: " + kelas;
     const tbody = document.getElementById('tbody-raport');
-    tbody.innerHTML = '<tr><td colspan="4" class="text-center"><span class="spinner-border spinner-border-sm"></span> Memuat data...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="3" class="text-center"><span class="spinner-border spinner-border-sm"></span> Memuat data...</td></tr>';
 
     try {
       const list = await fetchAPI('getRekapKelas', { kelas: kelas });
       if (!list.length) { 
-        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-success fw-bold">Alhamdulillah, semua santri di kelas ini sudah LUNAS.</td></tr>'; 
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center text-success fw-bold">Alhamdulillah, semua santri di kelas ini sudah LUNAS.</td></tr>'; 
         return; 
       }
       
+      // Hanya tampilkan No, Nama, dan Tagihan
       tbody.innerHTML = list.map((s, i) => `
         <tr>
           <td class="text-center">${i + 1}</td>
           <td class="fw-medium">${s.nama}</td>
-          <td class="text-danger">${s.belumLunas}</td>
           <td class="text-end fw-bold">${rupiah(s.totalTagihan)}</td>
         </tr>
       `).join('');
     } catch (err) { 
-      tbody.innerHTML = `<tr><td colspan="4" class="text-center text-danger">Gagal memuat data: ${err.message}</td></tr>`; 
+      tbody.innerHTML = `<tr><td colspan="3" class="text-center text-danger">Gagal memuat data: ${err.message}</td></tr>`; 
     }
   }
   
