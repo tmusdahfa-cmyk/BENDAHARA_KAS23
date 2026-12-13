@@ -5,19 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bendahara Angkatan Pondok</title>
   
-  <!-- Bootstrap 5 & Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  
-  <!-- TAMBAHAN: Chart.js untuk Grafik -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   
   <style>
     :root { --dark-green: #0b2e20; --primary-green: #16653f; --lime-green: #84cc16; --bg-body: #f4f7f6; }
     body { background-color: var(--bg-body); font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
     
-    /* SIDEBAR */
     .sidebar { width: 260px; background-color: var(--dark-green); position: fixed; top: 0; bottom: 0; left: 0; padding-top: 1.5rem; display: flex; flex-direction: column; z-index: 1000; transition: 0.3s; }
     .sidebar-brand { color: #fff; font-size: 1.1rem; font-weight: 700; padding: 0 1.5rem 1.5rem; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
     .sidebar-brand i { color: var(--lime-green); font-size: 1.5rem; }
@@ -26,24 +22,20 @@
     .sidebar-menu a { display: flex; align-items: center; gap: 12px; padding: 0.75rem 1rem; color: #9ca3af; text-decoration: none; border-radius: 8px; font-weight: 500; cursor: pointer; }
     .sidebar-menu a:hover, .sidebar-menu a.active { background-color: var(--lime-green); color: var(--dark-green); font-weight: 600; }
     
-    /* MAIN CONTENT */
     .main-content { margin-left: 260px; min-height: 100vh; padding: 1.5rem; transition: 0.3s; }
     .welcome-banner { background: linear-gradient(135deg, var(--dark-green) 0%, var(--primary-green) 100%); border-radius: 16px; padding: 2rem; color: #fff; margin-bottom: 1.5rem; box-shadow: 0 10px 20px rgba(11, 46, 32, 0.15); }
     
-    /* KPI CARDS */
     .kpi-card { background: #fff; border-radius: 16px; padding: 1.25rem; border: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 10px; height: 100%; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
     .kpi-header { display: flex; justify-content: space-between; align-items: flex-start; }
     .kpi-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
     .icon-green { background: #dcfce7; color: #166534; } .icon-red { background: #fee2e2; color: #991b1b; } .icon-blue { background: #dbeafe; color: #1e40af; } .icon-yellow { background: #fef08a; color: #854d0e; }
     .kpi-value { font-size: 1.5rem; font-weight: 700; margin: 0; }
     
-    /* TABLES & CARDS */
     .custom-card { background: #fff; border-radius: 16px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.02); overflow: hidden; }
     .custom-card-header { background: #fff; padding: 1.25rem 1.5rem; border-bottom: 1px solid #f1f5f9; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
     .table-hover tbody tr:hover { background-color: #f8fafc; }
     .table th { color: #6b7280; font-weight: 500; font-size: 0.85rem; text-transform: uppercase; border-bottom: 1px solid #e5e7eb; }
     
-    /* BUTTONS & FORMS */
     .btn-lime { background-color: var(--lime-green); color: var(--dark-green); font-weight: 600; border: none; border-radius: 8px; padding: 0.6rem 1.2rem; }
     .btn-lime:hover { background-color: #65a30d; color: #fff; }
     .form-control, .form-select { border-radius: 8px; border: 1px solid #e5e7eb; padding: 0.6rem 1rem; }
@@ -57,18 +49,16 @@
       .main-content { margin-left: 0; }
     }
 
-@media print {
-  .sidebar, .print-hide, .btn { display: none !important; }
-  .main-content { margin-left: 0 !important; padding: 0 !important; }
-  .custom-card { box-shadow: none !important; border: none !important; }
-  body { background: white !important; }
-}
-    
+    @media print {
+      .sidebar, .print-hide, .btn { display: none !important; }
+      .main-content { margin-left: 0 !important; padding: 0 !important; }
+      .custom-card { box-shadow: none !important; border: none !important; }
+      body { background: white !important; }
+    }
   </style>
 </head>
 <body>
 
-<!-- SIDEBAR -->
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-brand"><i class="bi bi-wallet2"></i><div>Bendahara<br>Pondok</div></div>
   <ul class="sidebar-menu">
@@ -80,36 +70,24 @@
   </ul>
 </aside>
 
-<!-- MAIN CONTENT -->
 <main class="main-content">
   <button class="btn btn-light d-lg-none mb-3 shadow-sm" id="btn-toggle-sidebar"><i class="bi bi-list"></i> Menu</button>
 
-  <!-- ============ BERANDA (DASHBOARD) ============ -->
+  <!-- ============ BERANDA ============ -->
   <section id="page-beranda" class="page-section active">
     <div class="welcome-banner">
       <h3>Assalamu'alaikum, Bendahara!</h3>
       <p class="mb-0">Berikut adalah ringkasan keuangan kas angkatan hari ini.</p>
     </div>
     
-    <!-- 4 KOTAK KPI -->
     <div class="row g-3 mb-4">
-      <div class="col-md-3">
-        <div class="kpi-card"><div class="kpi-header"><span class="text-muted">Total Target Kas</span><div class="kpi-icon icon-blue"><i class="bi bi-bullseye"></i></div></div><h2 class="kpi-value" id="stat-target">Memuat...</h2></div>
-      </div>
-      <div class="col-md-3">
-        <div class="kpi-card"><div class="kpi-header"><span class="text-muted">Kas Terkumpul</span><div class="kpi-icon icon-green"><i class="bi bi-arrow-down-left"></i></div></div><h2 class="kpi-value" id="stat-terkumpul">Memuat...</h2></div>
-      </div>
-      <div class="col-md-3">
-        <div class="kpi-card"><div class="kpi-header"><span class="text-muted">Pengeluaran</span><div class="kpi-icon icon-red"><i class="bi bi-arrow-up-right"></i></div></div><h2 class="kpi-value" id="stat-keluar">Memuat...</h2></div>
-      </div>
-      <div class="col-md-3">
-        <div class="kpi-card"><div class="kpi-header"><span class="text-muted">Saldo Saat Ini</span><div class="kpi-icon icon-yellow"><i class="bi bi-wallet2"></i></div></div><h2 class="kpi-value" id="stat-saldo">Memuat...</h2></div>
-      </div>
+      <div class="col-md-3"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Total Target Kas</span><div class="kpi-icon icon-blue"><i class="bi bi-bullseye"></i></div></div><h2 class="kpi-value" id="stat-target">Memuat...</h2></div></div>
+      <div class="col-md-3"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Kas Terkumpul</span><div class="kpi-icon icon-green"><i class="bi bi-arrow-down-left"></i></div></div><h2 class="kpi-value" id="stat-terkumpul">Memuat...</h2></div></div>
+      <div class="col-md-3"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Pengeluaran</span><div class="kpi-icon icon-red"><i class="bi bi-arrow-up-right"></i></div></div><h2 class="kpi-value" id="stat-keluar">Memuat...</h2></div></div>
+      <div class="col-md-3"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Saldo Saat Ini</span><div class="kpi-icon icon-yellow"><i class="bi bi-wallet2"></i></div></div><h2 class="kpi-value" id="stat-saldo">Memuat...</h2></div></div>
     </div>
 
-    <!-- GRAFIK & TABEL -->
     <div class="row g-4 mb-4">
-      <!-- Kolom Kiri: Grafik -->
       <div class="col-lg-5">
         <div class="custom-card h-100">
           <div class="custom-card-header"><i class="bi bi-bar-chart-line me-2"></i>Grafik Kas Bulanan</div>
@@ -118,7 +96,6 @@
           </div>
         </div>
       </div>
-      <!-- Kolom Kanan: Riwayat Pengeluaran -->
       <div class="col-lg-7">
         <div class="custom-card h-100">
           <div class="custom-card-header"><i class="bi bi-clock-history me-2"></i>Riwayat Pengeluaran Terakhir</div>
@@ -190,48 +167,7 @@
     <div id="hasil-cek"></div>
   </section>
 
-<!-- ============ LAPORAN RAPORT ============ -->
-<section id="page-raport" class="page-section">
-  <div class="custom-card mb-4 print-hide">
-    <div class="custom-card-header">Cetak Laporan Raport</div>
-    <div class="p-4 d-flex gap-2">
-      <select class="form-select" id="pilih-kelas-raport" style="max-width: 300px;">
-        <option value="SLTP A">SLTP A</option>
-        <option value="SLTP B">SLTP B</option>
-        <option value="SLTP C">SLTP C</option>
-        <option value="SLTA A">SLTA A</option>
-        <option value="SLTA B">SLTA B</option>
-        <option value="SLTA C">SLTA C</option>
-        <option value="SLTA D">SLTA D</option>
-      </select>
-      <button class="btn btn-lime" onclick="loadRaport()"><i class="bi bi-search"></i> Tampilkan</button>
-      <button class="btn btn-dark" onclick="window.print()"><i class="bi bi-printer"></i> Cetak / PDF</button>
-    </div>
-  </div>
-
-  <div class="custom-card p-4" id="area-cetak">
-    <div class="text-center mb-4">
-      <h4 class="fw-bold mb-1">LAPORAN TUNGGAKAN KAS</h4>
-      <h5 id="judul-kelas-raport" class="text-muted"></h5>
-    </div>
-    <table class="table table-bordered table-striped align-middle">
-      <thead class="table-dark">
-        <tr>
-          <th width="5%" class="text-center">No</th>
-          <th width="35%">Nama Santri</th>
-          <th width="40%">Bulan yang Belum Lunas</th>
-          <th width="20%" class="text-end">Total Tagihan</th>
-        </tr>
-      </thead>
-      <tbody id="tbody-raport">
-        <tr><td colspan="4" class="text-center text-muted">Silakan pilih kelas dan klik Tampilkan.</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-  
-  <!-- ============ ADMIN ============ -->
-    <!-- ============ LAPORAN RAPORT ============ -->
+  <!-- ============ LAPORAN RAPORT ============ -->
   <section id="page-raport" class="page-section">
     <div class="custom-card mb-4 print-hide">
       <div class="custom-card-header">Cetak Laporan Raport</div>
@@ -270,11 +206,64 @@
       </table>
     </div>
   </section>
+
+  <!-- ============ ADMIN ============ -->
+  <section id="page-admin" class="page-section">
+    <div id="admin-login-box" class="custom-card" style="max-width: 400px;">
+      <div class="custom-card-header bg-dark text-white border-0"><i class="bi bi-lock-fill me-2"></i>Akses Terbatas</div>
+      <div class="p-4">
+        <form id="form-login">
+          <div class="mb-3"><label class="form-label text-muted">Password Admin</label><input type="password" class="form-control" id="input-password" required></div>
+          <button class="btn btn-lime w-100" type="submit" id="btn-login">Masuk</button>
+          <div id="login-msg" class="text-danger small mt-2 text-center"></div>
+        </form>
+      </div>
+    </div>
+
+    <div id="admin-panel" style="display:none">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="custom-card h-100">
+            <div class="custom-card-header text-success"><i class="bi bi-box-arrow-in-down me-2"></i>Input Pemasukan</div>
+            <div class="p-4">
+              <form id="form-pemasukan">
+                <div class="mb-2"><label class="form-label">Tanggal</label><input type="date" class="form-control" id="p-tanggal" required></div>
+                <div class="mb-2"><label class="form-label">Nominal (Rp)</label><input type="number" class="form-control" id="p-nominal" min="0" required></div>
+                <div class="mb-2"><label class="form-label">Nama Pengirim</label><input type="text" class="form-control" id="p-pengirim" required></div>
+                <div class="mb-2">
+                  <label class="form-label">Nama Santri</label>
+                  <input type="text" class="form-control" id="p-santri-nama" list="list-santri" placeholder="Ketik nama..." required>
+                  <datalist id="list-santri"></datalist>
+                  <small class="text-success fw-bold" id="santri-info"></small>
+                </div>
+                <div class="mb-2"><label class="form-label">Keterangan</label><input type="text" class="form-control" id="p-keterangan"></div>
+                <div class="mb-3"><label class="form-label">Bukti (Gambar)</label><input type="file" class="form-control" id="p-bukti" accept="image/*"></div>
+                <button class="btn btn-lime w-100" type="submit" id="btn-pemasukan"><i class="bi bi-save me-1"></i> Simpan Pemasukan</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="custom-card h-100">
+            <div class="custom-card-header text-danger"><i class="bi bi-box-arrow-up-right me-2"></i>Input Pengeluaran</div>
+            <div class="p-4">
+              <form id="form-pengeluaran">
+                <div class="mb-2"><label class="form-label">Tanggal</label><input type="date" class="form-control" id="k-tanggal" required></div>
+                <div class="mb-2"><label class="form-label">Nominal (Rp)</label><input type="number" class="form-control" id="k-nominal" min="0" required></div>
+                <div class="mb-3"><label class="form-label">Keterangan</label><textarea class="form-control" id="k-keterangan" rows="4" required></textarea></div>
+                <button class="btn btn-dark w-100" type="submit" id="btn-pengeluaran" style="border-radius: 8px; padding: 0.6rem;"><i class="bi bi-save me-1"></i> Simpan Pengeluaran</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <script>
   // =========================================================
-  // 1. GANTI URL DI BAWAH INI DENGAN URL /exec KAMU
+  // 1. GANTI URL DI BAWAH INI DENGAN URL /exec KAMU (JIKA BERUBAH)
   const GAS_URL = 'https://script.google.com/macros/s/AKfycbyKD8Lzc7EMi-F97ldh_KXKzbm1jD1RSu8R4kagaNndAooHM0hX5eachezJCfNk8DA/exec';
   // =========================================================
 
@@ -343,7 +332,6 @@
         `).join('');
       }
 
-      // Load Chart Data
       const chartData = await fetchAPI('getChartData');
       renderChart(chartData);
 
@@ -396,7 +384,6 @@
     let csvContent = "";
     for (let i = 0; i < table.rows.length; i++) {
       let rowData = [];
-      // Ambil 5 kolom pertama (abaikan kolom bukti gambar)
       for (let j = 0; j < table.rows[i].cells.length - 1; j++) {
         let text = table.rows[i].cells[j].innerText.replace(/(\r\n|\n|\r)/gm, " ").replace(/"/g, '""');
         rowData.push(`"${text}"`);
@@ -415,7 +402,7 @@
   }
 
   // --- CEK KAS (Dengan Filter Kelas) ---
-        document.getElementById('form-cek').addEventListener('submit', async e => {
+  document.getElementById('form-cek').addEventListener('submit', async e => {
     e.preventDefault(); 
     const nama = document.getElementById('input-nama-cek').value;
     const kelas = document.getElementById('filter-kelas').value;
@@ -429,7 +416,6 @@
       box.innerHTML = list.map((s, index) => {
         const uniqueId = 'santri_' + index;
         
-        // Generate HTML Tabel Rincian Bulanan
         let tabelBulanan = `
           <div class="table-responsive mt-3" style="max-height: 300px; overflow-y: auto;">
             <table class="table table-sm table-bordered text-center mb-0">
@@ -451,7 +437,6 @@
           </div>
         `;
 
-        // PENTING: Kita pakai fungsi onclick JavaScript murni, bukan data-bs-toggle
         return `
         <div class="custom-card mb-3">
           <div class="p-4">
@@ -465,12 +450,10 @@
               <div class="col-4"><small class="text-muted d-block mb-1">Tanggungan</small><span class="fw-bold text-danger">${rupiah(s.tanggungan)}</span></div>
             </div>
             
-            <!-- Tombol Rincian Bulanan (Pakai JS Murni) -->
             <button class="btn btn-sm btn-outline-success w-100" type="button" onclick="var el = document.getElementById('${uniqueId}'); el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';">
               <i class="bi bi-calendar3 me-1"></i> Lihat Rincian 36 Bulan
             </button>
             
-            <!-- Tabel Rincian (Awalnya disembunyikan pakai style display:none) -->
             <div id="${uniqueId}" style="display: none;">
               ${tabelBulanan}
             </div>
@@ -480,6 +463,7 @@
       }).join('');
     } catch (err) { box.innerHTML = `<div class="alert alert-danger">${err.message}</div>`; }
   });
+
   // --- ADMIN LOGIC ---
   document.getElementById('form-login').addEventListener('submit', async e => {
     e.preventDefault(); 
