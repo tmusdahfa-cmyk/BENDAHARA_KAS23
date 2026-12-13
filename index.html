@@ -56,6 +56,14 @@
       .sidebar.show { transform: translateX(0); }
       .main-content { margin-left: 0; }
     }
+
+@media print {
+  .sidebar, .print-hide, .btn { display: none !important; }
+  .main-content { margin-left: 0 !important; padding: 0 !important; }
+  .custom-card { box-shadow: none !important; border: none !important; }
+  body { background: white !important; }
+}
+    
   </style>
 </head>
 <body>
@@ -67,6 +75,7 @@
     <li><a class="nav-link active" data-page="beranda"><i class="bi bi-grid-1x2"></i> Dashboard</a></li>
     <li><a class="nav-link" data-page="riwayat"><i class="bi bi-list-ul"></i> Riwayat Kas Masuk</a></li>
     <li><a class="nav-link" data-page="cek"><i class="bi bi-search"></i> Cek Kas Santri</a></li>
+    <li><a class="nav-link" data-page="raport"><i class="bi bi-file-earmark-text"></i> Laporan Raport</a></li>
     <li><a class="nav-link" data-page="admin"><i class="bi bi-shield-lock"></i> Login Admin</a></li>
   </ul>
 </aside>
@@ -181,56 +190,84 @@
     <div id="hasil-cek"></div>
   </section>
 
+<!-- ============ LAPORAN RAPORT ============ -->
+<section id="page-raport" class="page-section">
+  <div class="custom-card mb-4 print-hide">
+    <div class="custom-card-header">Cetak Laporan Raport</div>
+    <div class="p-4 d-flex gap-2">
+      <select class="form-select" id="pilih-kelas-raport" style="max-width: 300px;">
+        <option value="SLTP A">SLTP A</option>
+        <option value="SLTP B">SLTP B</option>
+        <option value="SLTP C">SLTP C</option>
+        <option value="SLTA A">SLTA A</option>
+        <option value="SLTA B">SLTA B</option>
+        <option value="SLTA C">SLTA C</option>
+        <option value="SLTA D">SLTA D</option>
+      </select>
+      <button class="btn btn-lime" onclick="loadRaport()"><i class="bi bi-search"></i> Tampilkan</button>
+      <button class="btn btn-dark" onclick="window.print()"><i class="bi bi-printer"></i> Cetak / PDF</button>
+    </div>
+  </div>
+
+  <div class="custom-card p-4" id="area-cetak">
+    <div class="text-center mb-4">
+      <h4 class="fw-bold mb-1">LAPORAN TUNGGAKAN KAS</h4>
+      <h5 id="judul-kelas-raport" class="text-muted"></h5>
+    </div>
+    <table class="table table-bordered table-striped align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th width="5%" class="text-center">No</th>
+          <th width="35%">Nama Santri</th>
+          <th width="40%">Bulan yang Belum Lunas</th>
+          <th width="20%" class="text-end">Total Tagihan</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-raport">
+        <tr><td colspan="4" class="text-center text-muted">Silakan pilih kelas dan klik Tampilkan.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+  
   <!-- ============ ADMIN ============ -->
-  <section id="page-admin" class="page-section">
-    <div id="admin-login-box" class="custom-card" style="max-width: 400px;">
-      <div class="custom-card-header bg-dark text-white border-0"><i class="bi bi-lock-fill me-2"></i>Akses Terbatas</div>
-      <div class="p-4">
-        <form id="form-login">
-          <div class="mb-3"><label class="form-label text-muted">Password Admin</label><input type="password" class="form-control" id="input-password" required></div>
-          <button class="btn btn-lime w-100" type="submit" id="btn-login">Masuk</button>
-          <div id="login-msg" class="text-danger small mt-2 text-center"></div>
-        </form>
+    <!-- ============ LAPORAN RAPORT ============ -->
+  <section id="page-raport" class="page-section">
+    <div class="custom-card mb-4 print-hide">
+      <div class="custom-card-header">Cetak Laporan Raport</div>
+      <div class="p-4 d-flex flex-wrap gap-2">
+        <select class="form-select" id="pilih-kelas-raport" style="max-width: 300px;">
+          <option value="SLTP A">SLTP A</option>
+          <option value="SLTP B">SLTP B</option>
+          <option value="SLTP C">SLTP C</option>
+          <option value="SLTA A">SLTA A</option>
+          <option value="SLTA B">SLTA B</option>
+          <option value="SLTA C">SLTA C</option>
+          <option value="SLTA D">SLTA D</option>
+        </select>
+        <button class="btn btn-lime" onclick="loadRaport()"><i class="bi bi-search"></i> Tampilkan</button>
+        <button class="btn btn-dark" onclick="window.print()"><i class="bi bi-printer"></i> Cetak / PDF</button>
       </div>
     </div>
 
-    <div id="admin-panel" style="display:none">
-      <div class="row g-4">
-        <div class="col-lg-6">
-          <div class="custom-card h-100">
-            <div class="custom-card-header text-success"><i class="bi bi-box-arrow-in-down me-2"></i>Input Pemasukan</div>
-            <div class="p-4">
-              <form id="form-pemasukan">
-                <div class="mb-2"><label class="form-label">Tanggal</label><input type="date" class="form-control" id="p-tanggal" required></div>
-                <div class="mb-2"><label class="form-label">Nominal (Rp)</label><input type="number" class="form-control" id="p-nominal" min="0" required></div>
-                <div class="mb-2"><label class="form-label">Nama Pengirim</label><input type="text" class="form-control" id="p-pengirim" required></div>
-                <div class="mb-2">
-                  <label class="form-label">Nama Santri</label>
-                  <input type="text" class="form-control" id="p-santri-nama" list="list-santri" placeholder="Ketik nama..." required>
-                  <datalist id="list-santri"></datalist>
-                  <small class="text-success fw-bold" id="santri-info"></small>
-                </div>
-                <div class="mb-2"><label class="form-label">Keterangan</label><input type="text" class="form-control" id="p-keterangan"></div>
-                <div class="mb-3"><label class="form-label">Bukti (Gambar)</label><input type="file" class="form-control" id="p-bukti" accept="image/*"></div>
-                <button class="btn btn-lime w-100" type="submit" id="btn-pemasukan"><i class="bi bi-save me-1"></i> Simpan Pemasukan</button>
-              </form>
-            </div>
-          </div>
-        </div>
-        <div class="col-lg-6">
-          <div class="custom-card h-100">
-            <div class="custom-card-header text-danger"><i class="bi bi-box-arrow-up-right me-2"></i>Input Pengeluaran</div>
-            <div class="p-4">
-              <form id="form-pengeluaran">
-                <div class="mb-2"><label class="form-label">Tanggal</label><input type="date" class="form-control" id="k-tanggal" required></div>
-                <div class="mb-2"><label class="form-label">Nominal (Rp)</label><input type="number" class="form-control" id="k-nominal" min="0" required></div>
-                <div class="mb-3"><label class="form-label">Keterangan</label><textarea class="form-control" id="k-keterangan" rows="4" required></textarea></div>
-                <button class="btn btn-dark w-100" type="submit" id="btn-pengeluaran" style="border-radius: 8px; padding: 0.6rem;"><i class="bi bi-save me-1"></i> Simpan Pengeluaran</button>
-              </form>
-            </div>
-          </div>
-        </div>
+    <div class="custom-card p-4" id="area-cetak">
+      <div class="text-center mb-4">
+        <h4 class="fw-bold mb-1">LAPORAN TUNGGAKAN KAS</h4>
+        <h5 id="judul-kelas-raport" class="text-muted"></h5>
       </div>
+      <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th width="5%" class="text-center">No</th>
+            <th width="35%">Nama Santri</th>
+            <th width="40%">Bulan yang Belum Lunas</th>
+            <th width="20%" class="text-end">Total Tagihan</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-raport">
+          <tr><td colspan="4" class="text-center text-muted">Silakan pilih kelas dan klik Tampilkan.</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 </main>
@@ -501,6 +538,32 @@
     btn.disabled = false; btn.innerHTML = '<i class="bi bi-save me-1"></i> Simpan Pengeluaran';
   });
 
+  async function loadRaport() {
+    const kelas = document.getElementById('pilih-kelas-raport').value;
+    document.getElementById('judul-kelas-raport').textContent = "Kelas: " + kelas;
+    const tbody = document.getElementById('tbody-raport');
+    tbody.innerHTML = '<tr><td colspan="4" class="text-center"><span class="spinner-border spinner-border-sm"></span> Memuat data...</td></tr>';
+
+    try {
+      const list = await fetchAPI('getRekapKelas', { kelas: kelas });
+      if (!list.length) { 
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-success fw-bold">Alhamdulillah, semua santri di kelas ini sudah LUNAS.</td></tr>'; 
+        return; 
+      }
+      
+      tbody.innerHTML = list.map((s, i) => `
+        <tr>
+          <td class="text-center">${i + 1}</td>
+          <td class="fw-medium">${s.nama}</td>
+          <td class="text-danger">${s.belumLunas}</td>
+          <td class="text-end fw-bold">${rupiah(s.totalTagihan)}</td>
+        </tr>
+      `).join('');
+    } catch (err) { 
+      tbody.innerHTML = `<tr><td colspan="4" class="text-center text-danger">Gagal memuat data: ${err.message}</td></tr>`; 
+    }
+  }
+  
   // --- INIT ---
   document.getElementById('p-tanggal').valueAsDate = new Date(); 
   document.getElementById('k-tanggal').valueAsDate = new Date(); 
