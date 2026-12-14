@@ -547,10 +547,19 @@
     }
   }
   
-  // --- INIT ---
+   // --- INIT ---
   document.getElementById('p-tanggal').valueAsDate = new Date(); 
   document.getElementById('k-tanggal').valueAsDate = new Date(); 
-  loadDashboard();
-</script>
-</body>
-</html>
+  
+  // Logika Cek URL Hash (untuk direct link)
+  const hash = window.location.hash.replace('#', '');
+  if (hash) {
+    const targetLink = document.querySelector(`.nav-link[data-page="${hash}"]`);
+    if (targetLink) {
+      targetLink.click(); // Otomatis klik menu yang sesuai
+    } else {
+      loadDashboard(); 
+    }
+  } else {
+    loadDashboard(); 
+  }
