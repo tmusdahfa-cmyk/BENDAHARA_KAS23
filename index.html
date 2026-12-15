@@ -191,7 +191,7 @@
         <h4 class="fw-bold mb-1">LAPORAN TUNGGAKAN KAS</h4>
         <h5 id="judul-kelas-raport" class="text-muted"></h5>
       </div>
-            <table class="table table-bordered table-striped align-middle">
+      <table class="table table-bordered table-striped align-middle">
         <thead class="table-dark">
           <tr>
             <th width="10%" class="text-center">No</th>
@@ -261,10 +261,8 @@
 </main>
 
 <script>
-  // =========================================================
-  // 1. GANTI URL DI BAWAH INI DENGAN URL /exec KAMU (JIKA BERUBAH)
+  // URL Web App Google Apps Script kamu
   const GAS_URL = 'https://script.google.com/macros/s/AKfycbyKD8Lzc7EMi-F97ldh_KXKzbm1jD1RSu8R4kagaNndAooHM0hX5eachezJCfNk8DA/exec';
-  // =========================================================
 
   function rupiah(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
 
@@ -285,7 +283,7 @@
   });
   document.getElementById('btn-toggle-sidebar').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('show'));
 
-  // --- API FETCH ---
+  // --- API FETCH (JSONP & NO-CORS) ---
   function fetchAPI(action, params = {}) {
     return new Promise((resolve, reject) => {
       const callbackName = 'jsonp_' + Math.round(100000 * Math.random());
@@ -400,7 +398,7 @@
     document.body.removeChild(link);
   }
 
-  // --- CEK KAS (Dengan Filter Kelas) ---
+  // --- CEK KAS (Dengan Filter Kelas & Rincian 36 Bulan) ---
   document.getElementById('form-cek').addEventListener('submit', async e => {
     e.preventDefault(); 
     const nama = document.getElementById('input-nama-cek').value;
@@ -521,7 +519,8 @@
     btn.disabled = false; btn.innerHTML = '<i class="bi bi-save me-1"></i> Simpan Pengeluaran';
   });
 
-    async function loadRaport() {
+  // --- LAPORAN RAPORT (Versi Simpel) ---
+  async function loadRaport() {
     const kelas = document.getElementById('pilih-kelas-raport').value;
     document.getElementById('judul-kelas-raport').textContent = "Kelas: " + kelas;
     const tbody = document.getElementById('tbody-raport');
@@ -534,7 +533,6 @@
         return; 
       }
       
-      // Hanya tampilkan No, Nama, dan Tagihan
       tbody.innerHTML = list.map((s, i) => `
         <tr>
           <td class="text-center">${i + 1}</td>
@@ -546,20 +544,11 @@
       tbody.innerHTML = `<tr><td colspan="3" class="text-center text-danger">Gagal memuat data: ${err.message}</td></tr>`; 
     }
   }
-  
-   // --- INIT ---
+
+  // --- INIT ---
   document.getElementById('p-tanggal').valueAsDate = new Date(); 
   document.getElementById('k-tanggal').valueAsDate = new Date(); 
-  
-  // Logika Cek URL Hash (untuk direct link)
-  const hash = window.location.hash.replace('#', '');
-  if (hash) {
-    const targetLink = document.querySelector(`.nav-link[data-page="${hash}"]`);
-    if (targetLink) {
-      targetLink.click(); // Otomatis klik menu yang sesuai
-    } else {
-      loadDashboard(); 
-    }
-  } else {
-    loadDashboard(); 
-  }
+  loadDashboard();
+</script>
+</body>
+</html>
