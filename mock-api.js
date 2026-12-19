@@ -38,7 +38,8 @@
       { nama: 'Hamzah Maulana', kelas: 'SLTA C', sudahDibayar: 420000, keterangan: 'Aktif' },
       { nama: 'Salman Al-Farizi', kelas: 'SLTA C', sudahDibayar: 750000, keterangan: 'Aktif' },
       { nama: 'Tariq Ramadhan', kelas: 'SLTA D', sudahDibayar: 630000, keterangan: 'Aktif' },
-      { nama: 'Naufal Azhar', kelas: 'SLTA D', sudahDibayar: 1080000, keterangan: 'Lunas' }
+      { nama: 'Naufal Azhar', kelas: 'SLTA D', sudahDibayar: 1080000, keterangan: 'Lunas' },
+      { nama: 'Rasyid Al-Munawwar', kelas: 'TAKHASUS', sudahDibayar: 540000, keterangan: 'Aktif' }
     ].map((s) => ({
       nama: s.nama,
       kelas: s.kelas,
