@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sistem informasi dan rekapitulasi keuangan kas Bendahara Angkatan Pondok.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b2e20'/%3E%3Cpath d='M8 11.5A2.5 2.5 0 0 1 10.5 9h11A2.5 2.5 0 0 1 24 11.5v9A2.5 2.5 0 0 1 21.5 23h-11A2.5 2.5 0 0 1 8 20.5v-9zm11.5 3a1.5 1.5 0 1 0 0 3h3a1.5 1.5 0 1 0 0-3h-3z' fill='%2384cc16'/%3E%3C/svg%3E">
   <title>Bendahara Angkatan Pondok</title>
   
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -11,30 +13,198 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   
   <style>
-    :root { --dark-green: #0b2e20; --primary-green: #16653f; --lime-green: #84cc16; --bg-body: #f4f7f6; }
+    :root {
+      --dark-green: #0b2e20;
+      --primary-green: #16653f;
+      --lime-green: #84cc16;
+      --bg-body: #f4f7f6;
+      --sidebar-bg-top: #082419;
+      --sidebar-bg-bottom: #0d3223;
+      --sidebar-border: rgba(255, 255, 255, 0.08);
+      --sidebar-text: rgba(226, 232, 240, 0.78);
+      --sidebar-text-hover: #f8fafc;
+      --sidebar-accent: #a3e635;
+    }
     body { background-color: var(--bg-body); font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
     
-    .sidebar { width: 260px; background-color: var(--dark-green); position: fixed; top: 0; bottom: 0; left: 0; padding-top: 1.5rem; display: flex; flex-direction: column; z-index: 1000; transition: 0.3s; }
-    .sidebar-brand { color: #fff; font-size: 1.1rem; font-weight: 700; padding: 0 1.5rem 1.5rem; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-    .sidebar-brand i { color: var(--lime-green); font-size: 1.5rem; }
-    .sidebar-menu { list-style: none; padding: 1rem 0; margin: 0; flex-grow: 1; }
-    .sidebar-menu li { padding: 0.5rem 1rem; }
-    .sidebar-menu a { display: flex; align-items: center; gap: 12px; padding: 0.75rem 1rem; color: #9ca3af; text-decoration: none; border-radius: 8px; font-weight: 500; cursor: pointer; }
-    .sidebar-menu a:hover, .sidebar-menu a.active { background-color: var(--lime-green); color: var(--dark-green); font-weight: 600; }
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(180deg, var(--sidebar-bg-top) 0%, var(--sidebar-bg-bottom) 100%);
+      border-right: 1px solid var(--sidebar-border);
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      padding: 1.25rem 0.875rem;
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sidebar-brand {
+      color: #f8fafc;
+      padding: 0.25rem 0.5rem 1.15rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--sidebar-border);
+    }
+    .sidebar-brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(132, 204, 22, 0.14);
+      border: 1px solid rgba(132, 204, 22, 0.28);
+      color: var(--sidebar-accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .sidebar-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+    .sidebar-brand-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+    }
+    .sidebar-brand-subtitle {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: rgba(226, 232, 240, 0.62);
+      margin-top: 2px;
+    }
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      overflow-y: auto;
+    }
+    .sidebar-section-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(226, 232, 240, 0.45);
+      padding: 0 0.75rem 0.45rem;
+    }
+    .sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sidebar-divider {
+      margin: 0.75rem 0.5rem;
+      border: 0;
+      border-top: 1px solid var(--sidebar-border);
+      opacity: 1;
+    }
+    .sidebar-menu a.nav-link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+      padding: 0.625rem 0.875rem;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+    }
+    .sidebar-menu a.nav-link .nav-icon {
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+      color: rgba(226, 232, 240, 0.68);
+      transition: color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sidebar-menu a.nav-link::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 3px;
+      height: 0;
+      border-radius: 0 4px 4px 0;
+      background-color: var(--sidebar-accent);
+      transform: translateY(-50%);
+      opacity: 0;
+      transition: height 0.2s ease, opacity 0.2s ease;
+    }
+    .sidebar-menu a.nav-link:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+      color: var(--sidebar-text-hover);
+    }
+    .sidebar-menu a.nav-link:hover .nav-icon {
+      color: var(--sidebar-accent);
+      transform: translateX(2px);
+    }
+    .sidebar-menu a.nav-link.active {
+      background: linear-gradient(90deg, rgba(132, 204, 22, 0.18) 0%, rgba(132, 204, 22, 0.06) 100%);
+      border-color: rgba(132, 204, 22, 0.26);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .sidebar-menu a.nav-link.active .nav-icon {
+      color: var(--sidebar-accent);
+      transform: none;
+    }
+    .sidebar-menu a.nav-link.active::before {
+      height: 20px;
+      opacity: 1;
+    }
+    .sidebar-menu a.nav-link:focus-visible {
+      outline: 2px solid var(--sidebar-accent);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sidebar,
+      .sidebar-menu a.nav-link .nav-icon,
+      .sidebar-menu a.nav-link::before {
+        transition: none;
+      }
+      .sidebar-menu a.nav-link:hover .nav-icon {
+        transform: none;
+      }
+    }
     
     .main-content { margin-left: 260px; min-height: 100vh; padding: 1.5rem; transition: 0.3s; }
     .welcome-banner { background: linear-gradient(135deg, var(--dark-green) 0%, var(--primary-green) 100%); border-radius: 16px; padding: 2rem; color: #fff; margin-bottom: 1.5rem; box-shadow: 0 10px 20px rgba(11, 46, 32, 0.15); }
+    .welcome-banner h1 { font-size: 1.75rem; font-weight: 600; margin-bottom: 0.5rem; }
     
     .kpi-card { background: #fff; border-radius: 16px; padding: 1.25rem; border: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 10px; height: 100%; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
-    .kpi-header { display: flex; justify-content: space-between; align-items: flex-start; }
-    .kpi-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .kpi-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+    .kpi-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
     .icon-green { background: #dcfce7; color: #166534; } .icon-red { background: #fee2e2; color: #991b1b; } .icon-blue { background: #dbeafe; color: #1e40af; } .icon-yellow { background: #fef08a; color: #854d0e; }
-    .kpi-value { font-size: 1.5rem; font-weight: 700; margin: 0; }
+    .kpi-value { font-size: clamp(1.22rem, 1.45vw, 1.5rem); font-weight: 700; margin: 0; font-variant-numeric: tabular-nums; line-height: 1.25; white-space: nowrap; }
     
     .custom-card { background: #fff; border-radius: 16px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.02); overflow: hidden; }
-    .custom-card-header { background: #fff; padding: 1.25rem 1.5rem; border-bottom: 1px solid #f1f5f9; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+    .custom-card-header { background: #fff; padding: 1.25rem 1.5rem; border-bottom: 1px solid #f1f5f9; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .custom-card-title { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 600; margin: 0; }
     .table-hover tbody tr:hover { background-color: #f8fafc; }
-    .table th { color: #6b7280; font-weight: 500; font-size: 0.85rem; text-transform: uppercase; border-bottom: 1px solid #e5e7eb; }
+    .table th { color: #4b5563; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .nominal-cell { font-variant-numeric: tabular-nums; white-space: nowrap; }
     
     .btn-lime { background-color: var(--lime-green); color: var(--dark-green); font-weight: 600; border: none; border-radius: 8px; padding: 0.6rem 1.2rem; }
     .btn-lime:hover { background-color: #65a30d; color: #fff; }
@@ -42,11 +212,283 @@
     .form-control:focus, .form-select:focus { box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.2); border-color: var(--lime-green); }
     .page-section { display: none; } .page-section.active { display: block; animation: fadeIn 0.3s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .sidebar-close-btn {
+      margin-left: auto;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .sidebar-close-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .sidebar-close-btn:focus-visible { outline: 2px solid var(--sidebar-accent); outline-offset: 2px; }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 36, 25, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 990;
+    }
+    .sidebar-backdrop.show { display: block; }
+    .dev-mock-badge {
+      z-index: 1080;
+      max-width: calc(100vw - 24px);
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+    .dev-mock-pill {
+      background-color: #166534;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .chart-toggle-group {
+      display: inline-flex;
+      background-color: #f1f5f9;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .chart-toggle-btn {
+      border: 0;
+      background: transparent;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.7rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .chart-toggle-btn:hover { color: #0f172a; }
+    .chart-toggle-btn[aria-pressed="true"] {
+      background-color: #ffffff;
+      color: var(--dark-green);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+    .chart-toggle-btn:focus-visible { outline: 2px solid var(--primary-green); outline-offset: 2px; }
+    .chart-canvas-wrap { position: relative; height: 260px; }
+    .cek-empty-state {
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: #64748b;
+    }
+    .cek-empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: #f1f5f9;
+      color: var(--primary-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .cek-stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      height: 100%;
+    }
+    .cek-progress-track {
+      height: 8px;
+      background-color: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .cek-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary-green) 0%, var(--lime-green) 100%);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+    }
+    .admin-login-card {
+      max-width: 440px;
+      margin: 4rem auto;
+    }
+    .mobile-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 0.6rem 0.85rem;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .mobile-topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--dark-green);
+    }
+    .mobile-topbar-brand i {
+      color: var(--primary-green);
+      font-size: 1.1rem;
+    }
+    .admin-login-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(132, 204, 22, 0.14);
+      color: var(--primary-green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      margin-bottom: 0.75rem;
+    }
+    .riwayat-toolbar {
+      padding: 0.85rem 1.5rem;
+      background: #f8fafc;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .bukti-preview-img {
+      max-height: 140px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      object-fit: cover;
+    }
+    .app-toast {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1090;
+      min-width: 260px;
+      max-width: calc(100vw - 2rem);
+      border-radius: 12px;
+      padding: 0.85rem 1.1rem;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      display: none;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .app-toast.show { display: flex; animation: fadeIn 0.2s ease; }
+    .app-toast.toast-success { background-color: #166534; }
+    .app-toast.toast-error { background-color: #991b1b; }
+    .raport-sheet {
+      border-top: 4px solid var(--primary-green);
+    }
+    .raport-kicker {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary-green);
+      background: rgba(22, 101, 63, 0.1);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+    .raport-summary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .raport-stat-chip {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 0.65rem 1rem;
+      min-width: 145px;
+      flex: 1 1 145px;
+    }
+    .raport-stat-chip small {
+      display: block;
+      font-size: 0.72rem;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .raport-stat-chip strong {
+      font-size: 1.05rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .raport-table-wrap {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    .raport-table thead th {
+      background-color: #f8fafc;
+      color: #475569;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0.85rem 1rem;
+    }
+    .raport-table tbody td {
+      padding: 0.9rem 1rem;
+      border-color: #f1f5f9;
+    }
+    .raport-table tfoot th,
+    .raport-table tfoot td {
+      background-color: #f8fafc;
+      padding: 0.9rem 1rem;
+      border-top: 2px solid #e2e8f0;
+    }
+    .raport-month-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.35rem;
+      font-size: 0.76rem;
+      color: #475569;
+      background: #f1f5f9;
+      border-radius: 6px;
+      padding: 0.2rem 0.55rem;
+    }
+    .raport-print-sign {
+      display: none;
+    }
+    @media print {
+      .raport-print-sign {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 2.5rem;
+      }
+      .raport-sheet {
+        border-top: 2px solid #0b2e20;
+      }
+    }
+    @media (max-width: 575.98px) {
+      .main-content { padding: 1rem; padding-bottom: 4.5rem; }
+      .welcome-banner { padding: 1.35rem; }
+      .welcome-banner h1 { font-size: 1.4rem; }
+      .custom-card-header { padding: 1rem 1.15rem; }
+      .raport-table thead th,
+      .raport-table tbody td,
+      .raport-table tfoot th,
+      .raport-table tfoot td { padding: 0.7rem 0.6rem; font-size: 0.85rem; }
+      .raport-table thead th { font-size: 0.72rem; }
+      .dev-mock-badge { font-size: 0.74rem !important; padding: 0.35rem 0.65rem !important; margin: 0.5rem !important; }
+    }
     
     @media (max-width: 991px) {
-      .sidebar { transform: translateX(-100%); }
-      .sidebar.show { transform: translateX(0); }
+      .sidebar { transform: translateX(-100%); box-shadow: none; }
+      .sidebar.show { transform: translateX(0); box-shadow: 12px 0 32px rgba(0, 0, 0, 0.25); }
       .main-content { margin-left: 0; }
+      .admin-login-card { margin: 1.25rem auto; }
     }
 
     @media print {
@@ -59,49 +501,75 @@
 </head>
 <body>
 
+<div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
 <aside class="sidebar" id="sidebar">
-  <div class="sidebar-brand"><i class="bi bi-wallet2"></i><div>Bendahara<br>Pondok</div></div>
-  <ul class="sidebar-menu">
-    <li><a class="nav-link active" data-page="beranda"><i class="bi bi-grid-1x2"></i> Dashboard</a></li>
-    <li><a class="nav-link" data-page="riwayat"><i class="bi bi-list-ul"></i> Riwayat Kas Masuk</a></li>
-    <li><a class="nav-link" data-page="cek"><i class="bi bi-search"></i> Cek Kas Santri</a></li>
-    <li><a class="nav-link" data-page="raport"><i class="bi bi-file-earmark-text"></i> Laporan Raport</a></li>
-    <li><a class="nav-link" data-page="admin"><i class="bi bi-shield-lock"></i> Login Admin</a></li>
-  </ul>
+  <div class="sidebar-brand">
+    <span class="sidebar-brand-icon" aria-hidden="true"><i class="bi bi-wallet2"></i></span>
+    <div class="sidebar-brand-text">
+      <span class="sidebar-brand-title">Bendahara</span>
+      <span class="sidebar-brand-subtitle">Angkatan Pondok</span>
+    </div>
+    <button type="button" class="sidebar-close-btn d-lg-none" id="btn-close-sidebar" aria-label="Tutup menu"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  </div>
+  <nav class="sidebar-nav" aria-label="Menu utama">
+    <div class="sidebar-section-label">Menu</div>
+    <ul class="sidebar-menu">
+      <li><a href="#page-beranda" class="nav-link active" data-page="beranda" aria-current="page"><span class="nav-icon" aria-hidden="true"><i class="bi bi-grid-1x2"></i></span><span>Dashboard</span></a></li>
+      <li><a href="#page-riwayat" class="nav-link" data-page="riwayat"><span class="nav-icon" aria-hidden="true"><i class="bi bi-receipt"></i></span><span>Riwayat Kas Masuk</span></a></li>
+      <li><a href="#page-cek" class="nav-link" data-page="cek"><span class="nav-icon" aria-hidden="true"><i class="bi bi-search"></i></span><span>Cek Kas Santri</span></a></li>
+      <li><a href="#page-raport" class="nav-link" data-page="raport"><span class="nav-icon" aria-hidden="true"><i class="bi bi-file-earmark-text"></i></span><span>Laporan Raport</span></a></li>
+    </ul>
+    <hr class="sidebar-divider">
+    <div class="sidebar-section-label">Akses</div>
+    <ul class="sidebar-menu">
+      <li><a href="#page-admin" class="nav-link" data-page="admin"><span class="nav-icon" aria-hidden="true"><i class="bi bi-shield-lock"></i></span><span>Login Admin</span></a></li>
+    </ul>
+  </nav>
 </aside>
 
 <main class="main-content">
-  <button class="btn btn-light d-lg-none mb-3 shadow-sm" id="btn-toggle-sidebar"><i class="bi bi-list"></i> Menu</button>
+  <div class="mobile-topbar d-lg-none mb-3 print-hide">
+    <button type="button" class="btn btn-light btn-sm border fw-semibold" id="btn-toggle-sidebar" aria-controls="sidebar" aria-expanded="false"><i class="bi bi-list me-1" aria-hidden="true"></i>Menu</button>
+    <span class="mobile-topbar-brand"><i class="bi bi-wallet2" aria-hidden="true"></i>Bendahara Pondok</span>
+  </div>
 
   <!-- ============ BERANDA ============ -->
   <section id="page-beranda" class="page-section active">
     <div class="welcome-banner">
-      <h3>Assalamu'alaikum, Bendahara!</h3>
+      <h1>Assalamu'alaikum, Bendahara!</h1>
       <p class="mb-0">Berikut adalah ringkasan keuangan kas angkatan hari ini.</p>
     </div>
     
     <div class="row g-3 mb-4">
-      <div class="col-md-3"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Total Target Kas</span><div class="kpi-icon icon-blue"><i class="bi bi-bullseye"></i></div></div><h2 class="kpi-value" id="stat-target">Memuat...</h2></div></div>
-      <div class="col-md-3"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Kas Terkumpul</span><div class="kpi-icon icon-green"><i class="bi bi-arrow-down-left"></i></div></div><h2 class="kpi-value" id="stat-terkumpul">Memuat...</h2></div></div>
-      <div class="col-md-3"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Pengeluaran</span><div class="kpi-icon icon-red"><i class="bi bi-arrow-up-right"></i></div></div><h2 class="kpi-value" id="stat-keluar">Memuat...</h2></div></div>
-      <div class="col-md-3"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Saldo Saat Ini</span><div class="kpi-icon icon-yellow"><i class="bi bi-wallet2"></i></div></div><h2 class="kpi-value" id="stat-saldo">Memuat...</h2></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Total Target Kas</span><div class="kpi-icon icon-blue" aria-hidden="true"><i class="bi bi-bullseye"></i></div></div><p class="kpi-value" id="stat-target">Memuat...</p><span class="kpi-sub" id="stat-target-sub">&nbsp;</span></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Kas Terkumpul</span><div class="kpi-icon icon-green" aria-hidden="true"><i class="bi bi-arrow-down-left"></i></div></div><p class="kpi-value" id="stat-terkumpul">Memuat...</p><span class="kpi-sub" id="stat-terkumpul-sub">&nbsp;</span></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Pengeluaran</span><div class="kpi-icon icon-red" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></div></div><p class="kpi-value" id="stat-keluar">Memuat...</p><span class="kpi-sub" id="stat-keluar-sub">&nbsp;</span></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-header"><span class="text-muted">Saldo Saat Ini</span><div class="kpi-icon icon-yellow" aria-hidden="true"><i class="bi bi-wallet2"></i></div></div><p class="kpi-value" id="stat-saldo">Memuat...</p><span class="kpi-sub" id="stat-saldo-sub">&nbsp;</span></div></div>
     </div>
 
     <div class="row g-4 mb-4">
-      <div class="col-lg-5">
+      <div class="col-xl-5">
         <div class="custom-card h-100">
-          <div class="custom-card-header"><i class="bi bi-bar-chart-line me-2"></i>Grafik Kas Bulanan</div>
-          <div class="p-4">
-            <canvas id="kasChart" height="250"></canvas>
+          <div class="custom-card-header">
+            <h2 class="custom-card-title"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Grafik Kas Bulanan</span></h2>
+            <div class="chart-toggle-group" role="group" aria-label="Pilih gaya grafik">
+              <button type="button" class="chart-toggle-btn" data-chart-mode="line" aria-pressed="true">Area</button>
+              <button type="button" class="chart-toggle-btn" data-chart-mode="bar" aria-pressed="false">Batang</button>
+            </div>
+          </div>
+          <div class="p-3 p-md-4">
+            <div class="chart-canvas-wrap">
+              <canvas id="kasChart" aria-label="Grafik Kas Bulanan"></canvas>
+            </div>
           </div>
         </div>
       </div>
-      <div class="col-lg-7">
+      <div class="col-xl-7">
         <div class="custom-card h-100">
-          <div class="custom-card-header"><i class="bi bi-clock-history me-2"></i>Riwayat Pengeluaran Terakhir</div>
-          <div class="table-responsive">
-            <table class="table table-hover mb-0">
-              <thead><tr><th class="ps-4">Tanggal</th><th>Keterangan</th><th class="text-end pe-4">Nominal</th></tr></thead>
+          <div class="custom-card-header"><h2 class="custom-card-title"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Riwayat Pengeluaran Terakhir</span></h2></div>
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Tabel Riwayat Pengeluaran Terakhir">
+            <table class="table table-hover align-middle mb-0">
+              <thead><tr><th scope="col" class="ps-4">Tanggal</th><th scope="col">Keterangan</th><th scope="col" class="text-end pe-4">Nominal</th></tr></thead>
               <tbody id="tbody-riwayat"><tr><td colspan="3" class="text-center py-4">Memuat data...</td></tr></tbody>
             </table>
           </div>
@@ -114,21 +582,35 @@
   <section id="page-riwayat" class="page-section">
     <div class="custom-card">
       <div class="custom-card-header">
-        <span><i class="bi bi-list-ul me-2"></i>Riwayat Kas Masuk</span>
-        <button class="btn btn-sm btn-outline-success" onclick="downloadCSV('tabel-pemasukan', 'Riwayat_Kas_Masuk')">
-          <i class="bi bi-file-earmark-excel"></i> Ekspor CSV
+        <h2 class="custom-card-title"><i class="bi bi-list-ul" aria-hidden="true"></i><span>Riwayat Kas Masuk</span></h2>
+        <button type="button" class="btn btn-sm btn-outline-success" onclick="downloadCSV('tabel-pemasukan', 'Riwayat_Kas_Masuk')">
+          <i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Ekspor CSV
         </button>
       </div>
-      <div class="table-responsive">
-        <table class="table table-hover mb-0" id="tabel-pemasukan">
+      <div class="riwayat-toolbar">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-5">
+            <label for="search-riwayat" class="visually-hidden">Cari riwayat kas masuk</label>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-white text-muted border-end-0"><i class="bi bi-search" aria-hidden="true"></i></span>
+              <input type="text" class="form-control border-start-0 ps-0" id="search-riwayat" placeholder="Cari pengirim, santri, atau keterangan...">
+            </div>
+          </div>
+          <div class="col-md-7 text-md-end">
+            <small class="text-muted tabular-nums" id="riwayat-count-info"></small>
+          </div>
+        </div>
+      </div>
+      <div class="table-responsive" tabindex="0" role="region" aria-label="Tabel Riwayat Kas Masuk">
+        <table class="table table-hover align-middle mb-0" id="tabel-pemasukan">
           <thead>
             <tr>
-              <th class="ps-4">Tanggal</th>
-              <th>Pengirim</th>
-              <th>Untuk Santri</th>
-              <th>Keterangan</th>
-              <th class="text-end">Nominal</th>
-              <th class="text-center pe-4">Bukti</th>
+              <th scope="col" class="ps-4">Tanggal</th>
+              <th scope="col">Pengirim</th>
+              <th scope="col">Untuk Santri</th>
+              <th scope="col">Keterangan</th>
+              <th scope="col" class="text-end">Nominal</th>
+              <th scope="col" class="text-center pe-4">Bukti</th>
             </tr>
           </thead>
           <tbody id="tbody-pemasukan"><tr><td colspan="6" class="text-center py-4">Memuat data...</td></tr></tbody>
@@ -139,14 +621,22 @@
 
   <!-- ============ CEK KAS ============ -->
   <section id="page-cek" class="page-section">
-    <div class="custom-card mb-4" style="max-width: 700px;">
-      <div class="custom-card-header">Pencarian Data Santri</div>
+    <div class="custom-card mb-4">
+      <div class="custom-card-header">
+        <h2 class="custom-card-title"><i class="bi bi-search" aria-hidden="true"></i><span>Pencarian Data Santri</span></h2>
+      </div>
       <div class="p-4">
-        <form id="form-cek" class="row g-2">
-          <div class="col-md-5">
-            <input type="text" class="form-control" id="input-nama-cek" placeholder="Nama santri..." required>
+        <p class="text-muted small mb-3">Cari nama santri untuk melihat status pembayaran, total tanggungan, dan rincian kas 36 bulan.</p>
+        <form id="form-cek" class="row g-3 align-items-end">
+          <div class="col-md-6">
+            <label for="input-nama-cek" class="form-label small fw-semibold text-secondary mb-1">Nama Santri</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white text-muted border-end-0"><i class="bi bi-person" aria-hidden="true"></i></span>
+              <input type="text" class="form-control border-start-0 ps-0" id="input-nama-cek" placeholder="Ketik nama santri..." required>
+            </div>
           </div>
           <div class="col-md-4">
+            <label for="filter-kelas" class="form-label small fw-semibold text-secondary mb-1">Kelas</label>
             <select class="form-select" id="filter-kelas">
               <option value="">Semua Kelas</option>
               <option value="SLTP A">SLTP A</option>
@@ -159,64 +649,125 @@
               <option value="TAKHASUS">TAKHASUS</option>
             </select>
           </div>
-          <div class="col-md-3">
-            <button class="btn btn-lime w-100" type="submit"><i class="bi bi-search"></i> Cari</button>
+          <div class="col-md-2">
+            <button class="btn btn-lime w-100 text-nowrap" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i> Cari</button>
           </div>
         </form>
       </div>
     </div>
-    <div id="hasil-cek"></div>
+    <div id="hasil-cek">
+      <div class="cek-empty-state">
+        <div class="cek-empty-icon" aria-hidden="true"><i class="bi bi-journal-text"></i></div>
+        <h3 class="h6 fw-bold text-dark mb-1">Belum Ada Pencarian</h3>
+        <p class="small mb-0">Masukkan nama santri dan pilih kelas (opsional) lalu klik <strong>Cari</strong> untuk menampilkan rincian kas.</p>
+      </div>
+    </div>
   </section>
 
   <!-- ============ LAPORAN RAPORT ============ -->
   <section id="page-raport" class="page-section">
     <div class="custom-card mb-4 print-hide">
-      <div class="custom-card-header">Cetak Laporan Raport</div>
-      <div class="p-4 d-flex flex-wrap gap-2">
-        <select class="form-select" id="pilih-kelas-raport" style="max-width: 300px;">
-          <option value="SLTP A">SLTP A</option>
-          <option value="SLTP B">SLTP B</option>
-          <option value="SLTP C">SLTP C</option>
-          <option value="SLTA A">SLTA A</option>
-          <option value="SLTA B">SLTA B</option>
-          <option value="SLTA C">SLTA C</option>
-          <option value="SLTA D">SLTA D</option>
-          <option value="TAKHASUS">TAKHASUS</option>
-        </select>
-        <button class="btn btn-lime" onclick="loadRaport()"><i class="bi bi-search"></i> Tampilkan</button>
-        <button class="btn btn-dark" onclick="window.print()"><i class="bi bi-printer"></i> Cetak / PDF</button>
+      <div class="custom-card-header">
+        <h2 class="custom-card-title"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><span>Cetak Laporan Raport</span></h2>
+        <button type="button" class="btn btn-dark btn-sm text-nowrap" onclick="window.print()"><i class="bi bi-printer me-1" aria-hidden="true"></i> Cetak / PDF</button>
+      </div>
+      <div class="p-4">
+        <div class="row g-3 align-items-end">
+          <div class="col-sm-7 col-md-5 col-lg-4">
+            <label for="pilih-kelas-raport" class="form-label small fw-semibold text-secondary mb-1">Pilih Kelas</label>
+            <select class="form-select" id="pilih-kelas-raport">
+              <option value="SLTP A">SLTP A</option>
+              <option value="SLTP B">SLTP B</option>
+              <option value="SLTP C">SLTP C</option>
+              <option value="SLTA A">SLTA A</option>
+              <option value="SLTA B">SLTA B</option>
+              <option value="SLTA C">SLTA C</option>
+              <option value="SLTA D">SLTA D</option>
+              <option value="TAKHASUS">TAKHASUS</option>
+            </select>
+          </div>
+          <div class="col-sm-5 col-md-3 col-lg-2">
+            <button type="button" class="btn btn-lime w-100 text-nowrap" onclick="loadRaport()"><i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i> Tampilkan</button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="custom-card p-4" id="area-cetak">
-      <div class="text-center mb-4">
-        <h4 class="fw-bold mb-1">LAPORAN TUNGGAKAN KAS</h4>
-        <h5 id="judul-kelas-raport" class="text-muted"></h5>
+    <div class="custom-card p-4 p-md-5 raport-sheet" id="area-cetak">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-4 mb-4 border-bottom">
+        <div>
+          <span class="raport-kicker">Rekap Kas Angkatan</span>
+          <h3 class="h4 fw-bold text-dark mb-1">Laporan Tunggakan Kas</h3>
+          <div class="d-flex flex-wrap align-items-center gap-2 text-muted small">
+            <span id="judul-kelas-raport" class="fw-semibold text-dark">Kelas: SLTP A</span>
+            <span aria-hidden="true">•</span>
+            <span id="raport-print-date"></span>
+          </div>
+        </div>
+        <div class="raport-summary-pills" id="raport-summary-pills">
+          <div class="raport-stat-chip">
+            <small>Belum Lunas</small>
+            <strong class="text-dark" id="raport-count-santri">-</strong>
+          </div>
+          <div class="raport-stat-chip">
+            <small>Total Tunggakan</small>
+            <strong class="text-danger" id="raport-header-total">-</strong>
+          </div>
+        </div>
       </div>
-      <table class="table table-bordered table-striped align-middle">
-        <thead class="table-dark">
-          <tr>
-            <th width="10%" class="text-center">No</th>
-            <th width="60%">Nama Santri</th>
-            <th width="30%" class="text-end">Total Tagihan</th>
-          </tr>
-        </thead>
-        <tbody id="tbody-raport">
-          <tr><td colspan="3" class="text-center text-muted">Silakan pilih kelas dan klik Tampilkan.</td></tr>
-        </tbody>
-      </table>
+
+      <div class="raport-table-wrap" tabindex="0" role="region" aria-label="Tabel Laporan Tunggakan Kas">
+        <table class="table table-hover align-middle mb-0 raport-table">
+          <thead>
+            <tr>
+              <th scope="col" class="text-center" style="width: 46px;">No</th>
+              <th scope="col">Nama Santri &amp; Rincian Bulan</th>
+              <th scope="col" class="text-end">Total Tagihan</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-raport">
+            <tr><td colspan="3" class="text-center py-4 text-muted">Memuat data laporan...</td></tr>
+          </tbody>
+          <tfoot id="tfoot-raport" class="d-none">
+            <tr>
+              <th scope="row" colspan="2" class="text-end fw-semibold text-secondary">Total Tunggakan Kelas</th>
+              <td class="text-end fw-bold text-danger nominal-cell" id="raport-total-tagihan">Rp 0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="raport-print-sign">
+        <div class="text-center" style="min-width: 200px;">
+          <div class="small text-muted mb-5">Mengetahui, Bendahara Angkatan</div>
+          <div class="border-top pt-1 small fw-semibold">( ______________________ )</div>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- ============ ADMIN ============ -->
   <section id="page-admin" class="page-section">
-    <div id="admin-login-box" class="custom-card" style="max-width: 400px;">
-      <div class="custom-card-header bg-dark text-white border-0"><i class="bi bi-lock-fill me-2"></i>Akses Terbatas</div>
-      <div class="p-4">
+    <div id="admin-login-box" class="custom-card admin-login-card">
+      <div class="p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="admin-login-icon" aria-hidden="true"><i class="bi bi-shield-lock"></i></div>
+          <h2 class="h5 fw-bold text-dark mb-1">Login Bendahara</h2>
+          <p class="text-muted small mb-0">Masuk untuk mencatat pemasukan dan pengeluaran kas angkatan.</p>
+        </div>
         <form id="form-login">
-          <div class="mb-3"><label class="form-label text-muted">Password Admin</label><input type="password" class="form-control" id="input-password" required></div>
+          <div class="mb-3">
+            <label for="input-password" class="form-label small fw-semibold text-secondary">Password Admin</label>
+            <div class="input-group">
+              <input type="password" class="form-control" id="input-password" autocomplete="current-password" placeholder="Masukkan password..." required>
+              <button type="button" class="btn btn-outline-secondary" id="btn-toggle-pwd" aria-label="Tampilkan password" aria-pressed="false">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
           <button class="btn btn-lime w-100" type="submit" id="btn-login">Masuk</button>
           <div id="login-msg" class="text-danger small mt-2 text-center"></div>
+          <div id="mock-login-hint" class="text-muted small mt-2 text-center d-none">Mode Mock Lokal: password <code>dev123</code></div>
         </form>
       </div>
     </div>
@@ -225,34 +776,40 @@
       <div class="row g-4">
         <div class="col-lg-6">
           <div class="custom-card h-100">
-            <div class="custom-card-header text-success"><i class="bi bi-box-arrow-in-down me-2"></i>Input Pemasukan</div>
+            <div class="custom-card-header text-success"><h2 class="custom-card-title text-success"><i class="bi bi-box-arrow-in-down" aria-hidden="true"></i><span>Input Pemasukan</span></h2></div>
             <div class="p-4">
               <form id="form-pemasukan">
-                <div class="mb-2"><label class="form-label">Tanggal</label><input type="date" class="form-control" id="p-tanggal" required></div>
-                <div class="mb-2"><label class="form-label">Nominal (Rp)</label><input type="number" class="form-control" id="p-nominal" min="0" required></div>
-                <div class="mb-2"><label class="form-label">Nama Pengirim</label><input type="text" class="form-control" id="p-pengirim" required></div>
+                <div class="mb-2"><label for="p-tanggal" class="form-label">Tanggal</label><input type="date" class="form-control" id="p-tanggal" required></div>
+                <div class="mb-2"><label for="p-nominal" class="form-label">Nominal (Rp)</label><input type="number" class="form-control" id="p-nominal" min="0" required></div>
+                <div class="mb-2"><label for="p-pengirim" class="form-label">Nama Pengirim</label><input type="text" class="form-control" id="p-pengirim" required></div>
                 <div class="mb-2">
-                  <label class="form-label">Nama Santri</label>
+                  <label for="p-santri-nama" class="form-label">Nama Santri</label>
                   <input type="text" class="form-control" id="p-santri-nama" list="list-santri" placeholder="Ketik nama..." required>
                   <datalist id="list-santri"></datalist>
                   <small class="text-success fw-bold" id="santri-info"></small>
                 </div>
-                <div class="mb-2"><label class="form-label">Keterangan</label><input type="text" class="form-control" id="p-keterangan"></div>
-                <div class="mb-3"><label class="form-label">Bukti (Gambar)</label><input type="file" class="form-control" id="p-bukti" accept="image/*"></div>
-                <button class="btn btn-lime w-100" type="submit" id="btn-pemasukan"><i class="bi bi-save me-1"></i> Simpan Pemasukan</button>
+                <div class="mb-2"><label for="p-keterangan" class="form-label">Keterangan</label><input type="text" class="form-control" id="p-keterangan"></div>
+                <div class="mb-3">
+                  <label for="p-bukti" class="form-label">Bukti (Gambar)</label>
+                  <input type="file" class="form-control" id="p-bukti" accept="image/*">
+                  <div id="p-bukti-preview-wrap" class="mt-2 d-none">
+                    <img id="p-bukti-preview" class="bukti-preview-img" alt="Pratinjau gambar bukti transfer">
+                  </div>
+                </div>
+                <button class="btn btn-lime w-100" type="submit" id="btn-pemasukan"><i class="bi bi-save me-1" aria-hidden="true"></i> Simpan Pemasukan</button>
               </form>
             </div>
           </div>
         </div>
         <div class="col-lg-6">
           <div class="custom-card h-100">
-            <div class="custom-card-header text-danger"><i class="bi bi-box-arrow-up-right me-2"></i>Input Pengeluaran</div>
+            <div class="custom-card-header text-danger"><h2 class="custom-card-title text-danger"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span>Input Pengeluaran</span></h2></div>
             <div class="p-4">
               <form id="form-pengeluaran">
-                <div class="mb-2"><label class="form-label">Tanggal</label><input type="date" class="form-control" id="k-tanggal" required></div>
-                <div class="mb-2"><label class="form-label">Nominal (Rp)</label><input type="number" class="form-control" id="k-nominal" min="0" required></div>
-                <div class="mb-3"><label class="form-label">Keterangan</label><textarea class="form-control" id="k-keterangan" rows="4" required></textarea></div>
-                <button class="btn btn-dark w-100" type="submit" id="btn-pengeluaran" style="border-radius: 8px; padding: 0.6rem;"><i class="bi bi-save me-1"></i> Simpan Pengeluaran</button>
+                <div class="mb-2"><label for="k-tanggal" class="form-label">Tanggal</label><input type="date" class="form-control" id="k-tanggal" required></div>
+                <div class="mb-2"><label for="k-nominal" class="form-label">Nominal (Rp)</label><input type="number" class="form-control" id="k-nominal" min="0" required></div>
+                <div class="mb-3"><label for="k-keterangan" class="form-label">Keterangan</label><textarea class="form-control" id="k-keterangan" rows="4" required></textarea></div>
+                <button class="btn btn-dark w-100" type="submit" id="btn-pengeluaran" style="border-radius: 8px; padding: 0.6rem;"><i class="bi bi-save me-1" aria-hidden="true"></i> Simpan Pengeluaran</button>
               </form>
             </div>
           </div>
@@ -262,13 +819,132 @@
   </section>
 </main>
 
+<div id="app-toast" class="app-toast print-hide" role="status" aria-live="polite"></div>
+
+<div id="dev-mock-badge" class="d-none position-fixed bottom-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm small align-items-center gap-2 print-hide dev-mock-badge">
+  <span class="badge dev-mock-pill">MOCK</span>
+  <span class="text-truncate d-none d-sm-inline">Data Dummy Lokal</span>
+  <button type="button" class="btn btn-sm btn-outline-light py-0 px-2 flex-shrink-0" id="btn-reset-mock">Reset</button>
+  <button type="button" class="btn-close btn-close-white ms-1" style="font-size: 0.65rem;" id="btn-hide-mock" aria-label="Sembunyikan indikator mock"></button>
+</div>
+
+<script src="mock-api.js"></script>
 <script>
   // URL Web App Google Apps Script kamu
   const GAS_URL = 'https://script.google.com/macros/s/AKfycbyKD8Lzc7EMi-F97ldh_KXKzbm1jD1RSu8R4kagaNndAooHM0hX5eachezJCfNk8DA/exec';
 
-  function rupiah(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
+  // --- DETEKSI MODE DEVELOPMENT & PEMBLOKIRAN PRODUKSI FAIL-CLOSED ---
+  const LOCAL_DEV_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '']);
+  const URL_QUERY = new URLSearchParams(window.location.search);
+  const IS_MOCK_MODE =
+    LOCAL_DEV_HOSTS.has(window.location.hostname) ||
+    window.location.protocol === 'file:' ||
+    URL_QUERY.get('mock') === '1';
 
-  // --- NAVIGASI SPA ---
+  function isBlockedProductionUrl(rawUrl) {
+    if (!rawUrl) return false;
+    const s = String(rawUrl).toLowerCase();
+    return (
+      s.includes('script.google.com') ||
+      s.includes('script.googleusercontent.com') ||
+      s.includes('drive.google.com') ||
+      s.includes('docs.google.com')
+    );
+  }
+
+  if (IS_MOCK_MODE) {
+    const origFetch = window.fetch ? window.fetch.bind(window) : null;
+    if (origFetch) {
+      window.fetch = function (input, init) {
+        const targetUrl = typeof input === 'string' ? input : (input && input.url) || '';
+        if (isBlockedProductionUrl(targetUrl)) {
+          console.warn('[MOCK GUARD] Blocked fetch to production URL:', targetUrl);
+          return Promise.reject(new Error('Request ke API produksi diblokir dalam mode local/mock.'));
+        }
+        return origFetch(input, init);
+      };
+    }
+
+    if (window.XMLHttpRequest && window.XMLHttpRequest.prototype) {
+      const origXhrOpen = window.XMLHttpRequest.prototype.open;
+      window.XMLHttpRequest.prototype.open = function (method, url) {
+        if (isBlockedProductionUrl(url)) {
+          console.warn('[MOCK GUARD] Blocked XHR to production URL:', url);
+          throw new Error('Request XHR ke API produksi diblokir dalam mode local/mock.');
+        }
+        return origXhrOpen.apply(this, arguments);
+      };
+    }
+
+    const origCreateElement = document.createElement.bind(document);
+    document.createElement = function (tagName) {
+      const el = origCreateElement(tagName);
+      if (String(tagName).toLowerCase() === 'script') {
+        const origSetAttribute = el.setAttribute.bind(el);
+        el.setAttribute = function (name, value) {
+          if (String(name).toLowerCase() === 'src' && isBlockedProductionUrl(value)) {
+            console.warn('[MOCK GUARD] Blocked script src to production URL:', value);
+            throw new Error('Request JSONP ke API produksi diblokir dalam mode local/mock.');
+          }
+          return origSetAttribute(name, value);
+        };
+        let blockedSrc = '';
+        Object.defineProperty(el, 'src', {
+          configurable: true,
+          enumerable: true,
+          get() { return blockedSrc; },
+          set(value) {
+            if (isBlockedProductionUrl(value)) {
+              console.warn('[MOCK GUARD] Blocked script.src to production URL:', value);
+              throw new Error('Request JSONP ke API produksi diblokir dalam mode local/mock.');
+            }
+            blockedSrc = value;
+            origSetAttribute('src', value);
+          }
+        });
+      }
+      return el;
+    };
+  }
+
+  function rupiah(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
+  function escapeHtml(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  function safeHref(url) {
+    const raw = String(url || '').trim();
+    if (/^(https?:\/\/|data:image\/)/i.test(raw)) return escapeHtml(raw);
+    return '#';
+  }
+
+  function showToast(message, variant = 'success') {
+    const el = document.getElementById('app-toast');
+    if (!el) return;
+    const icon = variant === 'error' ? 'bi-exclamation-circle' : 'bi-check-circle';
+    el.className = `app-toast print-hide show ${variant === 'error' ? 'toast-error' : 'toast-success'}`;
+    el.innerHTML = `<i class="bi ${icon}" aria-hidden="true"></i><span>${escapeHtml(message)}</span>`;
+    clearTimeout(el._hideTimer);
+    el._hideTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  // --- NAVIGASI SPA & DRAWER MOBILE ---
+  const sidebarEl = document.getElementById('sidebar');
+  const backdropEl = document.getElementById('sidebar-backdrop');
+  const toggleBtnEl = document.getElementById('btn-toggle-sidebar');
+  const closeBtnEl = document.getElementById('btn-close-sidebar');
+
+  function setSidebarOpen(open) {
+    const isOpen = Boolean(open);
+    sidebarEl.classList.toggle('show', isOpen);
+    if (backdropEl) backdropEl.classList.toggle('show', isOpen);
+    if (toggleBtnEl) toggleBtnEl.setAttribute('aria-expanded', String(isOpen));
+  }
+
   const navLinks = document.querySelectorAll('.nav-link[data-page]');
   navLinks.forEach(link => {
     link.addEventListener('click', e => {
@@ -276,17 +952,43 @@
       const page = link.dataset.page;
       document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
       document.getElementById('page-' + page).classList.add('active');
-      navLinks.forEach(l => l.classList.remove('active')); link.classList.add('active');
-      if(window.innerWidth < 992) document.getElementById('sidebar').classList.remove('show');
+      navLinks.forEach(l => {
+        l.classList.remove('active');
+        l.removeAttribute('aria-current');
+      });
+      link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
+      if (window.innerWidth < 992) setSidebarOpen(false);
       if (page === 'beranda') loadDashboard(); 
       if (page === 'admin') loadSantriList();
       if (page === 'riwayat') loadPemasukanList();
+      if (page === 'raport') loadRaport();
     });
   });
-  document.getElementById('btn-toggle-sidebar').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('show'));
+  if (toggleBtnEl) toggleBtnEl.addEventListener('click', () => setSidebarOpen(!sidebarEl.classList.contains('show')));
+  if (closeBtnEl) closeBtnEl.addEventListener('click', () => { setSidebarOpen(false); if (toggleBtnEl) toggleBtnEl.focus(); });
+  if (backdropEl) backdropEl.addEventListener('click', () => setSidebarOpen(false));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && sidebarEl.classList.contains('show')) {
+      setSidebarOpen(false);
+      if (toggleBtnEl) toggleBtnEl.focus();
+    }
+  });
 
-  // --- API FETCH (JSONP & NO-CORS) ---
-  function fetchAPI(action, params = {}) {
+  // --- API FETCH (MOCK-FIRST FAIL-CLOSED + JSONP & NO-CORS PRODUKSI) ---
+  async function fetchAPI(action, params = {}) {
+    if (IS_MOCK_MODE) {
+      try {
+        if (!window.__MOCK_API__ || typeof window.__MOCK_API__.fetch !== 'function') {
+          throw new Error('Mock API tidak tersedia.');
+        }
+        return await window.__MOCK_API__.fetch(action, params);
+      } catch (err) {
+        console.error('[MOCK GUARD] Error mock GET (request produksi tetap diblokir):', err);
+        throw new Error(`Mock API error (${err.message}). Akses produksi diblokir.`);
+      }
+    }
+
     return new Promise((resolve, reject) => {
       const callbackName = 'jsonp_' + Math.round(100000 * Math.random());
       let url = `${GAS_URL}?action=${action}&callback=${callbackName}&t=${new Date().getTime()}`;
@@ -306,6 +1008,18 @@
   }
 
   async function postAPI(action, payload) {
+    if (IS_MOCK_MODE) {
+      try {
+        if (!window.__MOCK_API__ || typeof window.__MOCK_API__.post !== 'function') {
+          throw new Error('Mock API tidak tersedia.');
+        }
+        return await window.__MOCK_API__.post(action, payload);
+      } catch (err) {
+        console.error('[MOCK GUARD] Error mock POST (request produksi tetap diblokir):', err);
+        return { success: false, error: `Mock API error (${err.message}). Akses produksi diblokir.` };
+      }
+    }
+
     try {
       await fetch(GAS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action, payload }) });
       return { success: true }; 
@@ -314,6 +1028,35 @@
 
   // --- DASHBOARD & CHART ---
   let myChart = null;
+  let lastChartData = null;
+  let chartMode = 'line';
+
+  function formatRupiahRingkas(n) {
+    const val = Number(n) || 0;
+    if (val === 0) return 'Rp 0';
+    if (Math.abs(val) >= 1000000) {
+      const jt = (val / 1000000).toLocaleString('id-ID', { maximumFractionDigits: 1 });
+      return `Rp ${jt} jt`;
+    }
+    if (Math.abs(val) >= 1000) {
+      const rb = (val / 1000).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+      return `Rp ${rb} rb`;
+    }
+    return rupiah(val);
+  }
+
+  document.querySelectorAll('.chart-toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.chartMode;
+      if (!mode || mode === chartMode) return;
+      chartMode = mode;
+      document.querySelectorAll('.chart-toggle-btn').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.chartMode === chartMode));
+      });
+      if (lastChartData) renderChart(lastChartData);
+    });
+  });
+
   async function loadDashboard() {
     try {
       const data = await fetchAPI('getDashboard');
@@ -322,16 +1065,24 @@
       document.getElementById('stat-keluar').textContent    = rupiah(data.totalKeluar);
       document.getElementById('stat-saldo').textContent     = rupiah(data.saldo);
 
+      const pctMasuk = data.totalTarget > 0 ? ((Number(data.totalTerkumpul) / Number(data.totalTarget)) * 100).toFixed(1) : '0.0';
+      const pctKeluar = data.totalTerkumpul > 0 ? ((Number(data.totalKeluar) / Number(data.totalTerkumpul)) * 100).toFixed(1) : '0.0';
+      document.getElementById('stat-target-sub').textContent    = `Sisa tagihan: ${rupiah(data.totalTanggungan)}`;
+      document.getElementById('stat-terkumpul-sub').textContent = `${pctMasuk}% dari target kas`;
+      document.getElementById('stat-keluar-sub').textContent    = `${pctKeluar}% dari kas terkumpul`;
+      document.getElementById('stat-saldo-sub').textContent     = 'Saldo bersih kas aktif';
+
       const tbody = document.getElementById('tbody-riwayat');
       if (!data.riwayatKeluar || !data.riwayatKeluar.length) { 
         tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4">Belum ada data.</td></tr>'; 
       } else {
         tbody.innerHTML = data.riwayatKeluar.map(r => `
-          <tr><td class="ps-4">${r.tanggal}</td><td>${r.keterangan}</td><td class="text-end pe-4 text-danger">-${rupiah(r.nominal)}</td></tr>
+          <tr><td class="ps-4 tabular-nums">${escapeHtml(r.tanggal)}</td><td>${escapeHtml(r.keterangan)}</td><td class="text-end pe-4 text-danger nominal-cell">-${rupiah(r.nominal)}</td></tr>
         `).join('');
       }
 
       const chartData = await fetchAPI('getChartData');
+      lastChartData = chartData;
       renderChart(chartData);
 
     } catch (err) { 
@@ -340,41 +1091,208 @@
   }
 
   function renderChart(data) {
-    const ctx = document.getElementById('kasChart').getContext('2d');
+    const canvas = document.getElementById('kasChart');
+    const ctx = canvas.getContext('2d');
     if (myChart) myChart.destroy();
+
+    const isLine = chartMode === 'line';
+    const chartHeight = canvas.parentElement ? canvas.parentElement.clientHeight || 260 : 260;
+
+    const gradMasuk = ctx.createLinearGradient(0, 0, 0, chartHeight);
+    gradMasuk.addColorStop(0, 'rgba(22, 163, 74, 0.24)');
+    gradMasuk.addColorStop(1, 'rgba(22, 163, 74, 0.0)');
+
+    const gradKeluar = ctx.createLinearGradient(0, 0, 0, chartHeight);
+    gradKeluar.addColorStop(0, 'rgba(244, 63, 94, 0.18)');
+    gradKeluar.addColorStop(1, 'rgba(244, 63, 94, 0.0)');
+
+    const datasets = isLine
+      ? [
+          {
+            label: 'Kas Masuk',
+            data: data.masuk,
+            borderColor: '#16a34a',
+            backgroundColor: gradMasuk,
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.38,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            pointHoverBackgroundColor: '#16a34a',
+            pointHoverBorderColor: '#ffffff',
+            pointHoverBorderWidth: 2
+          },
+          {
+            label: 'Pengeluaran',
+            data: data.keluar,
+            borderColor: '#f43f5e',
+            backgroundColor: gradKeluar,
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.38,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            pointHoverBackgroundColor: '#f43f5e',
+            pointHoverBorderColor: '#ffffff',
+            pointHoverBorderWidth: 2
+          }
+        ]
+      : [
+          {
+            label: 'Kas Masuk',
+            data: data.masuk,
+            backgroundColor: '#16a34a',
+            hoverBackgroundColor: '#15803d',
+            borderRadius: 8,
+            borderSkipped: 'bottom',
+            barPercentage: 0.72,
+            categoryPercentage: 0.66
+          },
+          {
+            label: 'Pengeluaran',
+            data: data.keluar,
+            backgroundColor: '#fb7185',
+            hoverBackgroundColor: '#f43f5e',
+            borderRadius: 8,
+            borderSkipped: 'bottom',
+            barPercentage: 0.72,
+            categoryPercentage: 0.66
+          }
+        ];
+
     myChart = new Chart(ctx, {
-      type: 'bar',
+      type: chartMode,
       data: {
         labels: data.labels,
-        datasets: [
-          { label: 'Kas Masuk', data: data.masuk, backgroundColor: '#84cc16' },
-          { label: 'Pengeluaran', data: data.keluar, backgroundColor: '#ef4444' }
-        ]
+        datasets
       },
-      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
+        plugins: {
+          legend: {
+            align: 'end',
+            labels: {
+              usePointStyle: true,
+              pointStyle: 'circle',
+              boxWidth: 8,
+              boxHeight: 8,
+              padding: 14,
+              color: '#475569',
+              font: {
+                family: "'Plus Jakarta Sans', sans-serif",
+                size: 12,
+                weight: '600'
+              }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            titleColor: '#f8fafc',
+            bodyColor: '#e2e8f0',
+            footerColor: '#a3e635',
+            padding: 12,
+            cornerRadius: 10,
+            usePointStyle: true,
+            titleFont: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: '700' },
+            bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 12 },
+            footerFont: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: '600' },
+            callbacks: {
+              label: (context) => ` ${context.dataset.label}: ${rupiah(context.parsed.y)}`,
+              footer: (items) => {
+                if (items.length < 2) return '';
+                const masuk = Number(items[0].parsed.y) || 0;
+                const keluar = Number(items[1].parsed.y) || 0;
+                const selisih = masuk - keluar;
+                const prefix = selisih >= 0 ? '+' : '-';
+                return `Selisih: ${prefix}${rupiah(Math.abs(selisih))}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            border: { display: false },
+            grid: { display: false },
+            ticks: {
+              color: '#64748b',
+              font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: '500' }
+            }
+          },
+          y: {
+            beginAtZero: true,
+            border: { display: false },
+            grid: {
+              color: 'rgba(15, 23, 42, 0.06)',
+              tickLength: 0
+            },
+            ticks: {
+              maxTicksLimit: 5,
+              padding: 8,
+              color: '#64748b',
+              font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 },
+              callback: (value) => formatRupiahRingkas(value)
+            }
+          }
+        }
+      }
     });
   }
 
   // --- RIWAYAT PEMASUKAN & EXPORT CSV ---
+  let pemasukanCache = [];
+
+  function renderPemasukanRows(list) {
+    const tbody = document.getElementById('tbody-pemasukan');
+    const infoEl = document.getElementById('riwayat-count-info');
+    if (infoEl) infoEl.textContent = `Menampilkan ${list.length} dari ${pemasukanCache.length} transaksi`;
+    if (!pemasukanCache.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4">Belum ada pemasukan.</td></tr>';
+      return;
+    }
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Tidak ada transaksi yang cocok dengan pencarian.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(r => `
+      <tr>
+        <td class="ps-4 tabular-nums">${escapeHtml(r.tanggal)}</td>
+        <td>${escapeHtml(r.pengirim)}</td>
+        <td><span class="badge bg-success bg-opacity-10 text-success">${escapeHtml(r.santri)}</span></td>
+        <td>${escapeHtml(r.keterangan || '-')}</td>
+        <td class="text-end text-success fw-bold nominal-cell">+${rupiah(r.nominal)}</td>
+        <td class="text-center pe-4">
+          ${r.linkBukti ? `<a href="${safeHref(r.linkBukti)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary text-nowrap"><i class="bi bi-image" aria-hidden="true"></i> Lihat</a>` : '-'}
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function applyPemasukanFilter() {
+    const q = (document.getElementById('search-riwayat')?.value || '').trim().toLowerCase();
+    if (!q) return renderPemasukanRows(pemasukanCache);
+    const filtered = pemasukanCache.filter(r =>
+      String(r.pengirim || '').toLowerCase().includes(q) ||
+      String(r.santri || '').toLowerCase().includes(q) ||
+      String(r.keterangan || '').toLowerCase().includes(q) ||
+      String(r.tanggal || '').toLowerCase().includes(q)
+    );
+    renderPemasukanRows(filtered);
+  }
+
+  const searchRiwayatEl = document.getElementById('search-riwayat');
+  if (searchRiwayatEl) searchRiwayatEl.addEventListener('input', applyPemasukanFilter);
+
   async function loadPemasukanList() {
     const tbody = document.getElementById('tbody-pemasukan');
     tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4"><span class="spinner-border spinner-border-sm"></span> Memuat data...</td></tr>';
     try {
-      const list = await fetchAPI('getPemasukanList');
-      if (!list.length) { tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4">Belum ada pemasukan.</td></tr>'; return; }
-      
-      tbody.innerHTML = list.map(r => `
-        <tr>
-          <td class="ps-4">${r.tanggal}</td>
-          <td>${r.pengirim}</td>
-          <td><span class="badge bg-success bg-opacity-10 text-success">${r.santri}</span></td>
-          <td>${r.keterangan || '-'}</td>
-          <td class="text-end text-success fw-bold">+${rupiah(r.nominal)}</td>
-          <td class="text-center pe-4">
-            ${r.linkBukti ? `<a href="${r.linkBukti}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-image"></i> Lihat</a>` : '-'}
-          </td>
-        </tr>
-      `).join('');
+      pemasukanCache = await fetchAPI('getPemasukanList');
+      applyPemasukanFilter();
     } catch (err) { tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">Gagal memuat data.</td></tr>`; }
   }
 
@@ -406,29 +1324,38 @@
     const nama = document.getElementById('input-nama-cek').value;
     const kelas = document.getElementById('filter-kelas').value;
     const box = document.getElementById('hasil-cek'); 
-    box.innerHTML = '<div class="text-muted"><span class="spinner-border spinner-border-sm"></span> Mencari...</div>';
+    box.innerHTML = '<div class="custom-card p-4 text-center text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Mencari data santri...</div>';
     
     try {
       const list = await fetchAPI('searchSantri', { nama, kelas });
-      if (!list.length) { box.innerHTML = '<div class="alert alert-warning border-0">Data santri tidak ditemukan.</div>'; return; }
+      if (!list.length) {
+        box.innerHTML = `
+          <div class="cek-empty-state">
+            <div class="cek-empty-icon text-warning" aria-hidden="true"><i class="bi bi-search"></i></div>
+            <h3 class="h6 fw-bold text-dark mb-1">Data Santri Tidak Ditemukan</h3>
+            <p class="small mb-0">Periksa kembali ejaan nama santri atau ubah filter kelas menjadi <strong>Semua Kelas</strong>.</p>
+          </div>`;
+        return;
+      }
       
       box.innerHTML = list.map((s, index) => {
         const uniqueId = 'santri_' + index;
+        const pct = s.totalKas > 0 ? Math.min(Math.round((s.sudahDibayar / s.totalKas) * 100), 100) : 0;
         
         let tabelBulanan = `
-          <div class="table-responsive mt-3" style="max-height: 300px; overflow-y: auto;">
-            <table class="table table-sm table-bordered text-center mb-0">
+          <div class="table-responsive mt-3" style="max-height: 300px; overflow-y: auto;" tabindex="0" role="region" aria-label="Rincian kas 36 bulan ${escapeHtml(s.nama)}">
+            <table class="table table-sm table-bordered text-center align-middle mb-0">
               <thead class="table-light sticky-top">
-                <tr><th>Bulan</th><th>Target</th><th>Dibayar</th><th>Sisa</th><th>Status</th></tr>
+                <tr><th scope="col">Bulan</th><th scope="col">Target</th><th scope="col">Dibayar</th><th scope="col">Sisa</th><th scope="col">Status</th></tr>
               </thead>
               <tbody>
                 ${s.rekapBulanan.map(r => `
                   <tr>
-                    <td>${r.bulan}</td>
-                    <td>${rupiah(r.target)}</td>
-                    <td class="text-success">${rupiah(r.dibayar)}</td>
-                    <td class="text-danger">${rupiah(r.sisa)}</td>
-                    <td><span class="badge ${r.status === 'LUNAS' ? 'bg-success' : r.status === 'NYICIL' ? 'bg-warning text-dark' : 'bg-danger'}">${r.status}</span></td>
+                    <td>${escapeHtml(r.bulan)}</td>
+                    <td class="tabular-nums nominal-cell">${rupiah(r.target)}</td>
+                    <td class="text-success tabular-nums nominal-cell">${rupiah(r.dibayar)}</td>
+                    <td class="text-danger tabular-nums nominal-cell">${rupiah(r.sisa)}</td>
+                    <td><span class="badge ${r.status === 'LUNAS' ? 'bg-success' : r.status === 'NYICIL' ? 'bg-warning text-dark' : 'bg-danger'}">${escapeHtml(r.status)}</span></td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -439,18 +1366,24 @@
         return `
         <div class="custom-card mb-3">
           <div class="p-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <div><h5 class="mb-1 fw-bold text-dark">${s.nama}</h5><span class="badge bg-secondary">${s.kelas}</span></div>
-              <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">${s.keterangan || 'Aktif'}</span>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h3 class="h5 mb-1 fw-bold text-dark">${escapeHtml(s.nama)}</h3>
+                <span class="badge bg-secondary">${escapeHtml(s.kelas)}</span>
+              </div>
+              <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">${escapeHtml(s.keterangan || 'Aktif')} • ${pct}% Terbayar</span>
             </div>
-            <div class="row text-center bg-light rounded p-3 mb-3">
-              <div class="col-4 border-end"><small class="text-muted d-block mb-1">Target Kas</small><span class="fw-bold">${rupiah(s.totalKas)}</span></div>
-              <div class="col-4 border-end"><small class="text-muted d-block mb-1">Sudah Dibayar</small><span class="fw-bold text-success">${rupiah(s.sudahDibayar)}</span></div>
-              <div class="col-4"><small class="text-muted d-block mb-1">Tanggungan</small><span class="fw-bold text-danger">${rupiah(s.tanggungan)}</span></div>
+            <div class="cek-progress-track mb-3" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres pembayaran ${pct}%">
+              <div class="cek-progress-fill" style="width: ${pct}%;"></div>
+            </div>
+            <div class="row g-2 text-center mb-3">
+              <div class="col-sm-4"><div class="cek-stat-box"><small class="text-muted d-block mb-1">Target Kas</small><span class="fw-bold tabular-nums">${rupiah(s.totalKas)}</span></div></div>
+              <div class="col-sm-4"><div class="cek-stat-box"><small class="text-muted d-block mb-1">Sudah Dibayar</small><span class="fw-bold text-success tabular-nums">${rupiah(s.sudahDibayar)}</span></div></div>
+              <div class="col-sm-4"><div class="cek-stat-box"><small class="text-muted d-block mb-1">Tanggungan</small><span class="fw-bold text-danger tabular-nums">${rupiah(s.tanggungan)}</span></div></div>
             </div>
             
             <button class="btn btn-sm btn-outline-success w-100" type="button" onclick="var el = document.getElementById('${uniqueId}'); el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';">
-              <i class="bi bi-calendar3 me-1"></i> Lihat Rincian 36 Bulan
+              <i class="bi bi-calendar3 me-1" aria-hidden="true"></i> Lihat Rincian 36 Bulan
             </button>
             
             <div id="${uniqueId}" style="display: none;">
@@ -460,10 +1393,42 @@
         </div>
         `;
       }).join('');
-    } catch (err) { box.innerHTML = `<div class="alert alert-danger">${err.message}</div>`; }
+    } catch (err) { box.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`; }
   });
 
   // --- ADMIN LOGIC ---
+  const pwdInputEl = document.getElementById('input-password');
+  const togglePwdBtn = document.getElementById('btn-toggle-pwd');
+  if (togglePwdBtn && pwdInputEl) {
+    togglePwdBtn.addEventListener('click', () => {
+      const isHidden = pwdInputEl.type === 'password';
+      pwdInputEl.type = isHidden ? 'text' : 'password';
+      togglePwdBtn.setAttribute('aria-pressed', String(isHidden));
+      togglePwdBtn.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
+      togglePwdBtn.innerHTML = isHidden ? '<i class="bi bi-eye-slash" aria-hidden="true"></i>' : '<i class="bi bi-eye" aria-hidden="true"></i>';
+    });
+  }
+
+  const buktiInputEl = document.getElementById('p-bukti');
+  const buktiPreviewWrap = document.getElementById('p-bukti-preview-wrap');
+  const buktiPreviewImg = document.getElementById('p-bukti-preview');
+  if (buktiInputEl && buktiPreviewWrap && buktiPreviewImg) {
+    buktiInputEl.addEventListener('change', () => {
+      const file = buktiInputEl.files && buktiInputEl.files[0];
+      if (!file) {
+        buktiPreviewWrap.classList.add('d-none');
+        buktiPreviewImg.removeAttribute('src');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        buktiPreviewImg.src = ev.target.result;
+        buktiPreviewWrap.classList.remove('d-none');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   document.getElementById('form-login').addEventListener('submit', async e => {
     e.preventDefault(); 
     const pwd = document.getElementById('input-password').value;
@@ -485,7 +1450,7 @@
   async function loadSantriList() {
     try {
       santriCache = await fetchAPI('getSantriList');
-      document.getElementById('list-santri').innerHTML = santriCache.map(s => `<option value="${s.nama}">${s.kelas}</option>`).join('');
+      document.getElementById('list-santri').innerHTML = santriCache.map(s => `<option value="${escapeHtml(s.nama)}">${escapeHtml(s.kelas)}</option>`).join('');
     } catch (err) { console.log("Gagal load santri", err); }
   }
 
@@ -497,15 +1462,27 @@
   document.getElementById('form-pemasukan').addEventListener('submit', async e => {
     e.preventDefault(); 
     const found = santriCache.find(s => s.nama.toLowerCase() === document.getElementById('p-santri-nama').value.trim().toLowerCase());
-    if (!found) return alert('Santri tidak valid! Pilih dari daftar.');
+    if (!found) { showToast('Santri tidak valid! Pilih dari daftar.', 'error'); return; }
     const btn = document.getElementById('btn-pemasukan'); btn.disabled = true; btn.innerHTML = 'Menyimpan...';
     const file = document.getElementById('p-bukti').files[0];
     const send = async (b64, name, type) => {
       const payload = { tanggal: document.getElementById('p-tanggal').value, nominal: document.getElementById('p-nominal').value, pengirim: document.getElementById('p-pengirim').value, santriNama: found.nama, santriKelas: found.kelas, keterangan: document.getElementById('p-keterangan').value, fileBase64: b64, fileName: name, mimeType: type };
       const res = await postAPI('addPemasukan', payload);
-      if (res.success) { alert('Pemasukan disimpan!'); document.getElementById('form-pemasukan').reset(); document.getElementById('santri-info').textContent = ''; loadSantriList(); loadDashboard(); } 
-      else { alert('Gagal menyimpan.'); }
-      btn.disabled = false; btn.innerHTML = '<i class="bi bi-save me-1"></i> Simpan Pemasukan';
+      if (res.success) {
+        showToast('Pemasukan berhasil disimpan!');
+        document.getElementById('form-pemasukan').reset();
+        document.getElementById('p-tanggal').valueAsDate = new Date();
+        document.getElementById('santri-info').textContent = '';
+        if (buktiPreviewWrap && buktiPreviewImg) {
+          buktiPreviewWrap.classList.add('d-none');
+          buktiPreviewImg.removeAttribute('src');
+        }
+        loadSantriList();
+        loadDashboard();
+      } else {
+        showToast('Gagal menyimpan pemasukan.', 'error');
+      }
+      btn.disabled = false; btn.innerHTML = '<i class="bi bi-save me-1" aria-hidden="true"></i> Simpan Pemasukan';
     };
     if (file) { const r = new FileReader(); r.onload = ev => send(ev.target.result.split(',')[1], file.name, file.type); r.readAsDataURL(file); } 
     else send(null, null, null);
@@ -516,38 +1493,133 @@
     const btn = document.getElementById('btn-pengeluaran'); btn.disabled = true; btn.innerHTML = 'Menyimpan...';
     const payload = { tanggal: document.getElementById('k-tanggal').value, nominal: document.getElementById('k-nominal').value, keterangan: document.getElementById('k-keterangan').value };
     const res = await postAPI('addPengeluaran', payload);
-    if (res.success) { alert('Pengeluaran disimpan!'); document.getElementById('form-pengeluaran').reset(); loadDashboard(); } 
-    else { alert('Gagal menyimpan.'); }
-    btn.disabled = false; btn.innerHTML = '<i class="bi bi-save me-1"></i> Simpan Pengeluaran';
+    if (res.success) {
+      showToast('Pengeluaran berhasil disimpan!');
+      document.getElementById('form-pengeluaran').reset();
+      document.getElementById('k-tanggal').valueAsDate = new Date();
+      loadDashboard();
+    } else {
+      showToast('Gagal menyimpan pengeluaran.', 'error');
+    }
+    btn.disabled = false; btn.innerHTML = '<i class="bi bi-save me-1" aria-hidden="true"></i> Simpan Pengeluaran';
   });
 
-  // --- LAPORAN RAPORT (Versi Simpel) ---
+  // --- LAPORAN RAPORT ---
+  function formatBulanRingkas(rawText) {
+    const text = String(rawText || '').trim();
+    if (!text || text === '-') return '';
+    if (text.includes('s/d')) return `36 bulan belum lunas (${text})`;
+    const nums = (text.match(/\d+/g) || []).map(Number).filter(n => !Number.isNaN(n));
+    if (!nums.length) return text;
+    nums.sort((a, b) => a - b);
+    const ranges = [];
+    let start = nums[0];
+    let prev = nums[0];
+    for (let i = 1; i < nums.length; i++) {
+      if (nums[i] === prev + 1) {
+        prev = nums[i];
+      } else {
+        ranges.push(start === prev ? `${start}` : `${start}–${prev}`);
+        start = nums[i];
+        prev = nums[i];
+      }
+    }
+    ranges.push(start === prev ? `${start}` : `${start}–${prev}`);
+    return `${nums.length} bulan belum lunas • Bulan ${ranges.join(', ')}`;
+  }
+
+  const pilihKelasRaportEl = document.getElementById('pilih-kelas-raport');
+  if (pilihKelasRaportEl) {
+    pilihKelasRaportEl.addEventListener('change', () => loadRaport());
+  }
+
   async function loadRaport() {
     const kelas = document.getElementById('pilih-kelas-raport').value;
     document.getElementById('judul-kelas-raport').textContent = "Kelas: " + kelas;
+    const printDateEl = document.getElementById('raport-print-date');
+    if (printDateEl) {
+      printDateEl.textContent = 'Dicetak: ' + new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(new Date());
+    }
     const tbody = document.getElementById('tbody-raport');
-    tbody.innerHTML = '<tr><td colspan="3" class="text-center"><span class="spinner-border spinner-border-sm"></span> Memuat data...</td></tr>';
+    const tfoot = document.getElementById('tfoot-raport');
+    const totalEl = document.getElementById('raport-total-tagihan');
+    const countEl = document.getElementById('raport-count-santri');
+    const headerTotalEl = document.getElementById('raport-header-total');
+    if (tfoot) tfoot.classList.add('d-none');
+    if (countEl) countEl.textContent = '...';
+    if (headerTotalEl) headerTotalEl.textContent = '...';
+    tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Memuat data...</td></tr>';
 
     try {
       const list = await fetchAPI('getRekapKelas', { kelas: kelas });
       if (!list.length) { 
-        tbody.innerHTML = '<tr><td colspan="3" class="text-center text-success fw-bold">Alhamdulillah, semua santri di kelas ini sudah LUNAS.</td></tr>'; 
+        if (countEl) countEl.textContent = '0 santri';
+        if (headerTotalEl) {
+          headerTotalEl.textContent = 'Rp 0';
+          headerTotalEl.className = 'text-success';
+        }
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4 text-success fw-semibold"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Alhamdulillah, semua santri di kelas ini sudah LUNAS.</td></tr>'; 
         return; 
       }
       
-      tbody.innerHTML = list.map((s, i) => `
+      let totalKelas = 0;
+      tbody.innerHTML = list.map((s, i) => {
+        totalKelas += Number(s.totalTagihan) || 0;
+        const ringkas = formatBulanRingkas(s.belumLunas);
+        const subBelum = ringkas ? `<div><span class="raport-month-pill"><i class="bi bi-calendar-x" aria-hidden="true"></i><span>${escapeHtml(ringkas)}</span></span></div>` : '';
+        return `
         <tr>
-          <td class="text-center">${i + 1}</td>
-          <td class="fw-medium">${s.nama}</td>
-          <td class="text-end fw-bold">${rupiah(s.totalTagihan)}</td>
+          <td class="text-center tabular-nums text-muted fw-semibold">${i + 1}</td>
+          <td><div class="fw-semibold text-dark">${escapeHtml(s.nama)}</div>${subBelum}</td>
+          <td class="text-end fw-bold text-danger nominal-cell">${rupiah(s.totalTagihan)}</td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
+      if (countEl) countEl.textContent = `${list.length} santri`;
+      if (headerTotalEl) {
+        headerTotalEl.textContent = rupiah(totalKelas);
+        headerTotalEl.className = 'text-danger';
+      }
+      if (tfoot && totalEl) {
+        totalEl.textContent = rupiah(totalKelas);
+        tfoot.classList.remove('d-none');
+      }
     } catch (err) { 
-      tbody.innerHTML = `<tr><td colspan="3" class="text-center text-danger">Gagal memuat data: ${err.message}</td></tr>`; 
+      if (countEl) countEl.textContent = '-';
+      if (headerTotalEl) headerTotalEl.textContent = '-';
+      tbody.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-danger">Gagal memuat data: ${escapeHtml(err.message)}</td></tr>`; 
     }
   }
 
   // --- INIT ---
+  if (IS_MOCK_MODE) {
+    const mockBadge = document.getElementById('dev-mock-badge');
+    if (mockBadge) {
+      mockBadge.classList.remove('d-none');
+      mockBadge.classList.add('d-flex');
+    }
+    const mockHint = document.getElementById('mock-login-hint');
+    if (mockHint) mockHint.classList.remove('d-none');
+    const resetBtn = document.getElementById('btn-reset-mock');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (window.__MOCK_API__ && typeof window.__MOCK_API__.reset === 'function') {
+          window.__MOCK_API__.reset();
+          loadDashboard();
+          loadSantriList();
+          const activeNav = document.querySelector('.nav-link.active');
+          if (activeNav && activeNav.dataset.page === 'riwayat') loadPemasukanList();
+        }
+      });
+    }
+    const hideMockBtn = document.getElementById('btn-hide-mock');
+    if (hideMockBtn && mockBadge) {
+      hideMockBtn.addEventListener('click', () => {
+        mockBadge.classList.remove('d-flex');
+        mockBadge.classList.add('d-none');
+      });
+    }
+  }
   document.getElementById('p-tanggal').valueAsDate = new Date(); 
   document.getElementById('k-tanggal').valueAsDate = new Date(); 
   loadDashboard();
