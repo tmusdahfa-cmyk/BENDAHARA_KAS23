@@ -461,6 +461,156 @@
     .raport-print-sign {
       display: none;
     }
+    .bulk-mode-switch {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .bulk-mode-btn {
+      border: 0;
+      background: transparent;
+      color: #475569;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .bulk-mode-btn[aria-pressed="true"] {
+      background: #ffffff;
+      color: var(--dark-green);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+    .bulk-dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      background: #f8fafc;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .bulk-dropzone:hover,
+    .bulk-dropzone.drag-over {
+      border-color: var(--primary-green);
+      background: rgba(22, 101, 63, 0.05);
+    }
+    .bulk-toolbar {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+    }
+    .bulk-row-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 1rem;
+      transition: border-color 0.2s ease;
+    }
+    .bulk-row-card.is-saved {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+    .bulk-row-card.is-error {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+    .bulk-thumb-btn {
+      position: relative;
+      width: 92px;
+      height: 112px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      padding: 0;
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bulk-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .bulk-thumb-zoom-tag {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .santri-picker-wrap { position: relative; }
+    .santri-suggestions {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+      max-height: 210px;
+      overflow-y: auto;
+      margin-top: 4px;
+    }
+    .santri-suggestion-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+    .santri-suggestion-btn:hover,
+    .santri-suggestion-btn:focus-visible {
+      background: #f0fdf4;
+      outline: none;
+    }
+    dialog.app-dialog {
+      border: 0;
+      border-radius: 16px;
+      padding: 0;
+      max-width: min(760px, calc(100vw - 1.5rem));
+      width: 100%;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.35);
+    }
+    dialog.app-dialog::backdrop {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(2px);
+    }
+    .zoom-stage {
+      background: #0f172a;
+      max-height: 70vh;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .zoom-stage img {
+      max-width: 100%;
+      max-height: 64vh;
+      transition: transform 0.2s ease;
+    }
+    @media (max-width: 575.98px) {
+      .bulk-thumb-btn { width: 72px; height: 88px; }
+    }
     @media print {
       .raport-print-sign {
         display: flex;
@@ -593,7 +743,7 @@
             <label for="search-riwayat" class="visually-hidden">Cari riwayat kas masuk</label>
             <div class="input-group input-group-sm">
               <span class="input-group-text bg-white text-muted border-end-0"><i class="bi bi-search" aria-hidden="true"></i></span>
-              <input type="text" class="form-control border-start-0 ps-0" id="search-riwayat" placeholder="Cari pengirim, santri, atau keterangan...">
+              <input type="text" class="form-control border-start-0 ps-0" id="search-riwayat" placeholder="Cari pengirim, penerima, santri, atau keterangan...">
             </div>
           </div>
           <div class="col-md-7 text-md-end">
@@ -607,13 +757,14 @@
             <tr>
               <th scope="col" class="ps-4">Tanggal</th>
               <th scope="col">Pengirim</th>
+              <th scope="col">Penerima</th>
               <th scope="col">Untuk Santri</th>
               <th scope="col">Keterangan</th>
               <th scope="col" class="text-end">Nominal</th>
               <th scope="col" class="text-center pe-4">Bukti</th>
             </tr>
           </thead>
-          <tbody id="tbody-pemasukan"><tr><td colspan="6" class="text-center py-4">Memuat data...</td></tr></tbody>
+          <tbody id="tbody-pemasukan"><tr><td colspan="7" class="text-center py-4">Memuat data...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -774,14 +925,21 @@
 
     <div id="admin-panel" style="display:none">
       <div class="row g-4">
-        <div class="col-lg-6">
+        <div class="col-lg-6" id="admin-pemasukan-col">
           <div class="custom-card h-100">
-            <div class="custom-card-header text-success"><h2 class="custom-card-title text-success"><i class="bi bi-box-arrow-in-down" aria-hidden="true"></i><span>Input Pemasukan</span></h2></div>
+            <div class="custom-card-header text-success">
+              <h2 class="custom-card-title text-success"><i class="bi bi-box-arrow-in-down" aria-hidden="true"></i><span>Input Pemasukan</span></h2>
+              <div class="bulk-mode-switch" role="group" aria-label="Pilih mode input pemasukan">
+                <button type="button" class="bulk-mode-btn" id="btn-mode-single" data-pemasukan-mode="single" aria-pressed="true">Satuan</button>
+                <button type="button" class="bulk-mode-btn" id="btn-mode-bulk" data-pemasukan-mode="bulk" aria-pressed="false">Banyak (Bukti WA)</button>
+              </div>
+            </div>
             <div class="p-4">
               <form id="form-pemasukan">
                 <div class="mb-2"><label for="p-tanggal" class="form-label">Tanggal</label><input type="date" class="form-control" id="p-tanggal" required></div>
                 <div class="mb-2"><label for="p-nominal" class="form-label">Nominal (Rp)</label><input type="number" class="form-control" id="p-nominal" min="0" required></div>
-                <div class="mb-2"><label for="p-pengirim" class="form-label">Nama Pengirim</label><input type="text" class="form-control" id="p-pengirim" required></div>
+                <div class="mb-2"><label for="p-pengirim" class="form-label">Nama Pengirim (Opsional)</label><input type="text" class="form-control" id="p-pengirim" placeholder="Nama di rekening / pengirim..."></div>
+                <div class="mb-2"><label for="p-penerima" class="form-label">Nama Penerima (Opsional)</label><input type="text" class="form-control" id="p-penerima" placeholder="Rekening Bendahara 1 / 2..."></div>
                 <div class="mb-2">
                   <label for="p-santri-nama" class="form-label">Nama Santri</label>
                   <input type="text" class="form-control" id="p-santri-nama" list="list-santri" placeholder="Ketik nama..." required>
@@ -798,10 +956,73 @@
                 </div>
                 <button class="btn btn-lime w-100" type="submit" id="btn-pemasukan"><i class="bi bi-save me-1" aria-hidden="true"></i> Simpan Pemasukan</button>
               </form>
+
+              <div id="bulk-pemasukan-panel" class="d-none">
+                <div id="bulk-dropzone" class="bulk-dropzone mb-3" tabindex="0" role="button" aria-label="Pilih atau jatuhkan banyak gambar bukti transfer">
+                  <input type="file" id="bulk-files-input" accept="image/*" multiple class="d-none">
+                  <div class="mb-1 text-success fs-3" aria-hidden="true"><i class="bi bi-images"></i></div>
+                  <div class="fw-semibold text-dark">Pilih, Seret, atau Paste (Ctrl+V) Foto Bukti TF WA</div>
+                  <div class="small text-muted">Otomatis dikompresi agar cepat di-upload • Bisa screenshot langsung dari WA Desktop/Web</div>
+                </div>
+
+                <div class="bulk-toolbar mb-3">
+                  <div class="row g-2 align-items-end">
+                    <div class="col-sm-6 col-xl-3">
+                      <label for="bulk-mass-date" class="form-label small fw-semibold text-secondary mb-1">Tanggal Massal</label>
+                      <div class="input-group input-group-sm">
+                        <input type="date" class="form-control" id="bulk-mass-date">
+                        <button type="button" class="btn btn-outline-secondary" id="btn-bulk-apply-date">Terapkan</button>
+                      </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                      <label for="bulk-mass-penerima" class="form-label small fw-semibold text-secondary mb-1">Penerima Massal</label>
+                      <div class="input-group input-group-sm">
+                        <input type="text" class="form-control" id="bulk-mass-penerima" placeholder="Bendahara 1 / 2...">
+                        <button type="button" class="btn btn-outline-secondary" id="btn-bulk-apply-penerima">Terapkan</button>
+                      </div>
+                    </div>
+                    <div class="col-12 col-xl-6 d-flex flex-wrap gap-2 justify-content-xl-end">
+                      <button type="button" class="btn btn-sm btn-outline-success" id="btn-bulk-open-wa"><i class="bi bi-chat-left-text me-1" aria-hidden="true"></i>Paste Chat WA</button>
+                      <button type="button" class="btn btn-sm btn-outline-primary" id="btn-bulk-analyze-all"><i class="bi bi-stars me-1" aria-hidden="true"></i>Analisis Semua (AI)</button>
+                      <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-bulk-add-empty"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Baris Kosong</button>
+                      <button type="button" class="btn btn-sm btn-outline-danger" id="btn-bulk-clear"><i class="bi bi-trash me-1" aria-hidden="true"></i>Bersihkan</button>
+                    </div>
+                  </div>
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top small">
+                    <span class="text-muted tabular-nums" id="bulk-summary-text">Belum ada antrian transaksi.</span>
+                    <span class="text-muted">Hasil AI &amp; Chat WA masuk sebagai draf untuk Anda verifikasi</span>
+                  </div>
+                </div>
+
+                <div id="bulk-progress-wrap" class="mb-3 d-none">
+                  <div class="d-flex justify-content-between small fw-semibold mb-1">
+                    <span id="bulk-progress-label">Memproses...</span>
+                    <span class="tabular-nums" id="bulk-progress-pct">0%</span>
+                  </div>
+                  <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-success" id="bulk-progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                  </div>
+                </div>
+
+                <div id="bulk-rows-list" class="d-flex flex-column gap-3 mb-3">
+                  <div class="text-center text-muted py-4 border rounded-3 bg-light small">
+                    Pilih foto bukti transfer WA di atas atau klik <strong>Paste Chat WA</strong> untuk mulai mengisi antrian.
+                  </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" class="btn btn-lime flex-grow-1" id="btn-bulk-save-all" disabled>
+                    <i class="bi bi-cloud-arrow-up me-1" aria-hidden="true"></i> Simpan Semua (<span id="bulk-ready-count">0</span>)
+                  </button>
+                  <button type="button" class="btn btn-danger d-none" id="btn-bulk-retry-failed">
+                    <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Kirim Ulang yang Gagal (<span id="bulk-failed-count">0</span>)
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-        <div class="col-lg-6">
+        <div class="col-lg-6" id="admin-pengeluaran-col">
           <div class="custom-card h-100">
             <div class="custom-card-header text-danger"><h2 class="custom-card-title text-danger"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span>Input Pengeluaran</span></h2></div>
             <div class="p-4">
@@ -820,6 +1041,36 @@
 </main>
 
 <div id="app-toast" class="app-toast print-hide" role="status" aria-live="polite"></div>
+
+<dialog id="modal-bukti-zoom" class="app-dialog print-hide" aria-labelledby="zoom-modal-title">
+  <div class="d-flex justify-content-between align-items-center p-3 border-bottom bg-white">
+    <h3 class="h6 fw-bold mb-0" id="zoom-modal-title">Pratinjau Bukti Transfer</h3>
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-zoom-rotate" aria-label="Putar gambar 90 derajat"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Putar</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-zoom-toggle" aria-label="Perbesar atau perkecil">Perbesar</button>
+      <button type="button" class="btn btn-sm btn-dark" id="btn-zoom-close" aria-label="Tutup pratinjau">Tutup</button>
+    </div>
+  </div>
+  <div class="zoom-stage">
+    <img id="zoom-modal-img" src="" alt="Bukti transfer diperbesar">
+  </div>
+</dialog>
+
+<dialog id="modal-wa-paste" class="app-dialog print-hide" aria-labelledby="wa-modal-title">
+  <div class="d-flex justify-content-between align-items-center p-3 border-bottom bg-white">
+    <h3 class="h6 fw-bold mb-0" id="wa-modal-title"><i class="bi bi-chat-left-text me-1 text-success" aria-hidden="true"></i>Paste Chat WhatsApp</h3>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-wa-close" aria-label="Tutup dialog">Tutup</button>
+  </div>
+  <div class="p-4 bg-white">
+    <label for="wa-bulk-textarea" class="form-label small fw-semibold text-secondary">Tempel pesan chat dari wali santri (1 baris per santri):</label>
+    <textarea id="wa-bulk-textarea" class="form-control mb-2" rows="6" placeholder="Contoh:&#10;Assalamualaikum ini tf kas Ahmad Fauzan 150rb&#10;Dzaki Mubarak SLTP A 300.000"></textarea>
+    <div class="small text-muted mb-3">Sistem akan mencocokkan nama santri &amp; nominal ke baris antrian yang kosong (atau membuat baris baru bila antrian kurang).</div>
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-light border" id="btn-wa-cancel">Batal</button>
+      <button type="button" class="btn btn-lime" id="btn-wa-apply"><i class="bi bi-magic me-1" aria-hidden="true"></i> Terapkan ke Antrian</button>
+    </div>
+  </div>
+</dialog>
 
 <div id="dev-mock-badge" class="d-none position-fixed bottom-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm small align-items-center gap-2 print-hide dev-mock-badge">
   <span class="badge dev-mock-pill">MOCK</span>
@@ -848,7 +1099,8 @@
       s.includes('script.google.com') ||
       s.includes('script.googleusercontent.com') ||
       s.includes('drive.google.com') ||
-      s.includes('docs.google.com')
+      s.includes('docs.google.com') ||
+      s.includes('generativelanguage.googleapis.com')
     );
   }
 
@@ -1007,21 +1259,38 @@
     });
   }
 
-  async function postAPI(action, payload) {
+  async function postAPI(action, payload, options = {}) {
+    const password = options && options.password ? options.password : '';
     if (IS_MOCK_MODE) {
       try {
         if (!window.__MOCK_API__ || typeof window.__MOCK_API__.post !== 'function') {
           throw new Error('Mock API tidak tersedia.');
         }
-        return await window.__MOCK_API__.post(action, payload);
+        return await window.__MOCK_API__.post(action, payload, password);
       } catch (err) {
         console.error('[MOCK GUARD] Error mock POST (request produksi tetap diblokir):', err);
         return { success: false, error: `Mock API error (${err.message}). Akses produksi diblokir.` };
       }
     }
 
+    if (options && options.readJson) {
+      try {
+        const resp = await fetch(GAS_URL, {
+          method: 'POST',
+          mode: 'cors',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, password, payload })
+        });
+        const text = await resp.text();
+        return JSON.parse(text);
+      } catch (err) {
+        return { success: false, error: err.message };
+      }
+    }
+
     try {
-      await fetch(GAS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action, payload }) });
+      await fetch(GAS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action, password, payload }) });
       return { success: true }; 
     } catch (err) { return { success: false, error: err.message }; }
   }
@@ -1251,17 +1520,18 @@
     const infoEl = document.getElementById('riwayat-count-info');
     if (infoEl) infoEl.textContent = `Menampilkan ${list.length} dari ${pemasukanCache.length} transaksi`;
     if (!pemasukanCache.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4">Belum ada pemasukan.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4">Belum ada pemasukan.</td></tr>';
       return;
     }
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Tidak ada transaksi yang cocok dengan pencarian.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Tidak ada transaksi yang cocok dengan pencarian.</td></tr>';
       return;
     }
     tbody.innerHTML = list.map(r => `
       <tr>
         <td class="ps-4 tabular-nums">${escapeHtml(r.tanggal)}</td>
         <td>${escapeHtml(r.pengirim)}</td>
+        <td>${escapeHtml(r.penerima || '-')}</td>
         <td><span class="badge bg-success bg-opacity-10 text-success">${escapeHtml(r.santri)}</span></td>
         <td>${escapeHtml(r.keterangan || '-')}</td>
         <td class="text-end text-success fw-bold nominal-cell">+${rupiah(r.nominal)}</td>
@@ -1277,6 +1547,7 @@
     if (!q) return renderPemasukanRows(pemasukanCache);
     const filtered = pemasukanCache.filter(r =>
       String(r.pengirim || '').toLowerCase().includes(q) ||
+      String(r.penerima || '').toLowerCase().includes(q) ||
       String(r.santri || '').toLowerCase().includes(q) ||
       String(r.keterangan || '').toLowerCase().includes(q) ||
       String(r.tanggal || '').toLowerCase().includes(q)
@@ -1289,11 +1560,11 @@
 
   async function loadPemasukanList() {
     const tbody = document.getElementById('tbody-pemasukan');
-    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4"><span class="spinner-border spinner-border-sm"></span> Memuat data...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4"><span class="spinner-border spinner-border-sm"></span> Memuat data...</td></tr>';
     try {
       pemasukanCache = await fetchAPI('getPemasukanList');
       applyPemasukanFilter();
-    } catch (err) { tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">Gagal memuat data.</td></tr>`; }
+    } catch (err) { tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger">Gagal memuat data.</td></tr>`; }
   }
 
   function downloadCSV(tableId, filename) {
@@ -1429,6 +1700,8 @@
     });
   }
 
+  let adminSessionPassword = '';
+
   document.getElementById('form-login').addEventListener('submit', async e => {
     e.preventDefault(); 
     const pwd = document.getElementById('input-password').value;
@@ -1437,6 +1710,7 @@
     try {
       const res = await fetchAPI('loginAdmin', { password: pwd });
       if (res.success) { 
+        adminSessionPassword = pwd;
         document.getElementById('admin-login-box').style.display = 'none'; 
         document.getElementById('admin-panel').style.display = 'block'; 
         loadSantriList(); 
@@ -1466,7 +1740,7 @@
     const btn = document.getElementById('btn-pemasukan'); btn.disabled = true; btn.innerHTML = 'Menyimpan...';
     const file = document.getElementById('p-bukti').files[0];
     const send = async (b64, name, type) => {
-      const payload = { tanggal: document.getElementById('p-tanggal').value, nominal: document.getElementById('p-nominal').value, pengirim: document.getElementById('p-pengirim').value, santriNama: found.nama, santriKelas: found.kelas, keterangan: document.getElementById('p-keterangan').value, fileBase64: b64, fileName: name, mimeType: type };
+      const payload = { tanggal: document.getElementById('p-tanggal').value, nominal: document.getElementById('p-nominal').value, pengirim: document.getElementById('p-pengirim').value.trim() || '-', penerima: document.getElementById('p-penerima').value.trim() || '-', santriNama: found.nama, santriKelas: found.kelas, keterangan: document.getElementById('p-keterangan').value, fileBase64: b64, fileName: name, mimeType: type };
       const res = await postAPI('addPemasukan', payload);
       if (res.success) {
         showToast('Pemasukan berhasil disimpan!');
@@ -1487,6 +1761,769 @@
     if (file) { const r = new FileReader(); r.onload = ev => send(ev.target.result.split(',')[1], file.name, file.type); r.readAsDataURL(file); } 
     else send(null, null, null);
   });
+
+  // --- BULK INPUT PEMASUKAN (MULTI BUKTI TF WA + AI VISION) ---
+  let bulkRows = [];
+  let bulkSeq = 0;
+  let bulkBusy = false;
+
+  const modeSingleBtn = document.getElementById('btn-mode-single');
+  const modeBulkBtn = document.getElementById('btn-mode-bulk');
+  const singleFormEl = document.getElementById('form-pemasukan');
+  const bulkPanelEl = document.getElementById('bulk-pemasukan-panel');
+  const pemasukanColEl = document.getElementById('admin-pemasukan-col');
+  const pengeluaranColEl = document.getElementById('admin-pengeluaran-col');
+  const bulkMassDateEl = document.getElementById('bulk-mass-date');
+  if (bulkMassDateEl) bulkMassDateEl.valueAsDate = new Date();
+
+  function setPemasukanMode(mode) {
+    const isBulk = mode === 'bulk';
+    if (modeSingleBtn) modeSingleBtn.setAttribute('aria-pressed', String(!isBulk));
+    if (modeBulkBtn) modeBulkBtn.setAttribute('aria-pressed', String(isBulk));
+    if (singleFormEl) singleFormEl.classList.toggle('d-none', isBulk);
+    if (bulkPanelEl) bulkPanelEl.classList.toggle('d-none', !isBulk);
+    if (pemasukanColEl) {
+      pemasukanColEl.classList.toggle('col-lg-6', !isBulk);
+      pemasukanColEl.classList.toggle('col-12', isBulk);
+    }
+    if (pengeluaranColEl) {
+      pengeluaranColEl.classList.toggle('col-lg-6', !isBulk);
+      pengeluaranColEl.classList.toggle('col-12', isBulk);
+    }
+  }
+
+  if (modeSingleBtn) modeSingleBtn.addEventListener('click', () => setPemasukanMode('single'));
+  if (modeBulkBtn) modeBulkBtn.addEventListener('click', () => setPemasukanMode('bulk'));
+
+  function getTodayIso() {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function parseWaNominal(text) {
+    const s = String(text || '');
+    const jtMatch = s.match(/(\d+(?:[.,]\d+)?)\s*(?:jt|juta)\b/i);
+    if (jtMatch) return Math.round(Number(jtMatch[1].replace(',', '.')) * 1000000);
+    const rbMatch = s.match(/(\d+(?:[.,]\d+)?)\s*(?:rb|ribu|k)\b/i);
+    if (rbMatch) return Math.round(Number(rbMatch[1].replace(',', '.')) * 1000);
+    const rpMatch = s.match(/(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d{5,8})/i);
+    if (rpMatch) return Number(rpMatch[1].replace(/[.,]/g, '')) || 0;
+    return 0;
+  }
+
+  function matchSantriFromText(text) {
+    const lower = String(text || '').trim().toLowerCase();
+    if (!lower || !santriCache.length) return null;
+    const exact = santriCache.find(s => lower.includes(s.nama.toLowerCase()));
+    if (exact) return exact;
+
+    let best = null;
+    let bestScore = 0;
+    santriCache.forEach(s => {
+      const tokens = s.nama.toLowerCase().split(/\s+/).filter(t => t.length >= 3);
+      let score = 0;
+      tokens.forEach(t => { if (lower.includes(t)) score += t.length; });
+      if (s.kelas && lower.includes(s.kelas.toLowerCase())) score += 4;
+      if (score > bestScore) {
+        bestScore = score;
+        best = s;
+      }
+    });
+    return bestScore >= 4 ? best : null;
+  }
+
+  function searchSantriCandidates(query) {
+    const q = String(query || '').trim().toLowerCase();
+    if (!q) return santriCache.slice(0, 8);
+    const terms = q.split(/\s+/).filter(Boolean);
+    return santriCache
+      .filter(s => {
+        const hay = `${s.nama} ${s.kelas}`.toLowerCase();
+        return terms.every(t => hay.includes(t));
+      })
+      .slice(0, 10);
+  }
+
+  function compressImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+      reader.onload = ev => {
+        const dataUrl = ev.target.result;
+        const img = new Image();
+        img.onerror = () => {
+          const base64 = String(dataUrl).split(',')[1] || '';
+          resolve({
+            fileBase64: base64,
+            fileName: file.name || 'bukti.jpg',
+            mimeType: file.type || 'image/jpeg',
+            previewUrl: dataUrl,
+            photoKey: `pk_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+          });
+        };
+        img.onload = () => {
+          const maxDim = 1280;
+          let w = img.width || maxDim;
+          let h = img.height || maxDim;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h / w) * maxDim); w = maxDim; }
+            else { w = Math.round((w / h) * maxDim); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const outUrl = canvas.toDataURL('image/jpeg', 0.82);
+          const outName = (file.name || 'bukti').replace(/\.[^.]+$/, '') + '.jpg';
+          resolve({
+            fileBase64: outUrl.split(',')[1] || '',
+            fileName: outName,
+            mimeType: 'image/jpeg',
+            previewUrl: outUrl,
+            photoKey: `pk_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+          });
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function createBulkRow(opts = {}) {
+    bulkSeq += 1;
+    const defaultDate = (bulkMassDateEl && bulkMassDateEl.value) || getTodayIso();
+    return {
+      clientId: `bulk_${bulkSeq}`,
+      photoKey: opts.photoKey || '',
+      previewUrl: opts.previewUrl || '',
+      fileBase64: opts.fileBase64 || '',
+      fileName: opts.fileName || '',
+      mimeType: opts.mimeType || 'image/jpeg',
+      existingLinkBukti: opts.existingLinkBukti || '',
+      tanggal: opts.tanggal || defaultDate,
+      nominal: opts.nominal || '',
+      pengirim: opts.pengirim || '',
+      penerima: opts.penerima || '',
+      santriQuery: opts.santriNama || '',
+      santriNama: opts.santriNama || '',
+      santriKelas: opts.santriKelas || '',
+      keterangan: opts.keterangan || '',
+      waText: opts.waText || '',
+      status: opts.status || 'draft',
+      errorMsg: opts.errorMsg || ''
+    };
+  }
+
+  function isRowReady(row) {
+    return row.status !== 'saved' && Number(row.nominal) > 0 && Boolean(row.santriNama && row.santriKelas);
+  }
+
+  function getRowStatusBadgeHtml(row) {
+    switch (row.status) {
+      case 'analyzing':
+        return '<span class="badge bg-primary bg-opacity-10 text-primary"><span class="spinner-border spinner-border-sm me-1" style="width:0.7rem;height:0.7rem;"></span>Menganalisis...</span>';
+      case 'ai_draft':
+        return '<span class="badge bg-warning text-dark">Draf AI — Cek Ulang</span>';
+      case 'saved':
+        return '<span class="badge bg-success">Tersimpan</span>';
+      case 'error':
+        return `<span class="badge bg-danger">Gagal</span>`;
+      default:
+        return isRowReady(row)
+          ? '<span class="badge bg-success bg-opacity-10 text-success">Siap Simpan</span>'
+          : '<span class="badge bg-secondary bg-opacity-10 text-secondary">Perlu Lengkapi</span>';
+    }
+  }
+
+  function updateBulkSummaryUI() {
+    const summaryEl = document.getElementById('bulk-summary-text');
+    const readyCountEl = document.getElementById('bulk-ready-count');
+    const failedCountEl = document.getElementById('bulk-failed-count');
+    const saveBtn = document.getElementById('btn-bulk-save-all');
+    const retryBtn = document.getElementById('btn-bulk-retry-failed');
+
+    const activeRows = bulkRows.filter(r => r.status !== 'saved');
+    const readyRows = activeRows.filter(isRowReady);
+    const failedRows = activeRows.filter(r => r.status === 'error');
+    const totalNominal = activeRows.reduce((sum, r) => sum + (Number(r.nominal) || 0), 0);
+
+    if (summaryEl) {
+      summaryEl.textContent = bulkRows.length
+        ? `${bulkRows.length} baris (${readyRows.length} siap simpan) • Total aktif: ${rupiah(totalNominal)}`
+        : 'Belum ada antrian transaksi.';
+    }
+    if (readyCountEl) readyCountEl.textContent = String(readyRows.length);
+    if (failedCountEl) failedCountEl.textContent = String(failedRows.length);
+    if (saveBtn) saveBtn.disabled = bulkBusy || readyRows.length === 0;
+    if (retryBtn) {
+      retryBtn.classList.toggle('d-none', failedRows.length === 0);
+      retryBtn.disabled = bulkBusy;
+    }
+  }
+
+  function renderBulkRows() {
+    const container = document.getElementById('bulk-rows-list');
+    if (!container) return;
+
+    if (!bulkRows.length) {
+      container.innerHTML = `
+        <div class="text-center text-muted py-4 border rounded-3 bg-light small">
+          Pilih foto bukti transfer WA di atas atau klik <strong>Paste Chat WA</strong> untuk mulai mengisi antrian.
+        </div>`;
+      updateBulkSummaryUI();
+      return;
+    }
+
+    container.innerHTML = bulkRows.map((row, idx) => {
+      const matchedSantri = santriCache.find(s => s.nama === row.santriNama && s.kelas === row.santriKelas);
+      const santriMeta = matchedSantri
+        ? `<span class="text-success fw-semibold">${escapeHtml(matchedSantri.kelas)} • Sisa: ${rupiah(matchedSantri.tanggungan)}</span>`
+        : '<span class="text-muted">Ketik & pilih santri dari daftar</span>';
+      const locked = row.status === 'saved' || bulkBusy;
+      const cardClass = row.status === 'saved' ? 'is-saved' : row.status === 'error' ? 'is-error' : '';
+
+      return `
+        <div class="bulk-row-card ${cardClass}" data-row-id="${escapeHtml(row.clientId)}">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2 pb-2 border-bottom">
+            <div class="d-flex align-items-center gap-2">
+              <span class="fw-bold small text-secondary tabular-nums">#${idx + 1}</span>
+              <span data-role="status-badge">${getRowStatusBadgeHtml(row)}</span>
+              ${row.fileName ? `<span class="small text-muted text-truncate" style="max-width: 180px;">${escapeHtml(row.fileName)}</span>` : '<span class="small text-muted">Tanpa foto</span>'}
+            </div>
+            <div class="d-flex flex-wrap gap-1">
+              ${row.fileBase64 && row.status !== 'saved' ? `<button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" data-action="analyze-row" ${locked || row.status === 'analyzing' ? 'disabled' : ''}><i class="bi bi-stars me-1" aria-hidden="true"></i>AI</button>` : ''}
+              ${row.status !== 'saved' ? `<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-action="duplicate-row" ${bulkBusy ? 'disabled' : ''} title="Duplikat baris untuk santri lain"><i class="bi bi-files me-1" aria-hidden="true"></i>Duplikat</button>` : ''}
+              <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" data-action="remove-row" ${bulkBusy ? 'disabled' : ''} aria-label="Hapus baris ${idx + 1}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </div>
+          </div>
+
+          <div class="d-flex flex-column flex-md-row gap-3">
+            <div>
+              ${row.previewUrl ? `
+                <button type="button" class="bulk-thumb-btn" data-action="zoom-row" aria-label="Perbesar bukti transfer baris ${idx + 1}">
+                  <img src="${safeHref(row.previewUrl)}" alt="Bukti TF ${idx + 1}">
+                  <span class="bulk-thumb-zoom-tag"><i class="bi bi-zoom-in" aria-hidden="true"></i></span>
+                </button>
+              ` : `
+                <div class="bulk-thumb-btn text-muted small flex-column gap-1" style="cursor: default;">
+                  <i class="bi bi-receipt fs-4" aria-hidden="true"></i>
+                  <span style="font-size: 0.7rem;">No Foto</span>
+                </div>
+              `}
+            </div>
+
+            <div class="flex-grow-1">
+              <div class="row g-2">
+                <div class="col-6 col-md-3">
+                  <label class="form-label small text-secondary mb-1" for="bulk-tgl-${row.clientId}">Tanggal</label>
+                  <input type="date" class="form-control form-control-sm" id="bulk-tgl-${row.clientId}" data-field="tanggal" value="${escapeHtml(row.tanggal)}" ${locked ? 'disabled' : ''}>
+                </div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label small text-secondary mb-1" for="bulk-nom-${row.clientId}">Nominal (Rp)</label>
+                  <input type="number" class="form-control form-control-sm tabular-nums" id="bulk-nom-${row.clientId}" data-field="nominal" min="0" value="${escapeHtml(row.nominal)}" placeholder="150000" ${locked ? 'disabled' : ''}>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small text-secondary mb-1" for="bulk-santri-${row.clientId}">Nama Santri</label>
+                  <div class="santri-picker-wrap">
+                    <input type="text" class="form-control form-control-sm" id="bulk-santri-${row.clientId}" data-field="santriQuery" value="${escapeHtml(row.santriQuery)}" placeholder="Ketik sebagian nama / kelas..." autocomplete="off" ${locked ? 'disabled' : ''}>
+                    <div class="santri-suggestions d-none" data-role="santri-dropdown"></div>
+                  </div>
+                  <small class="d-block mt-1" data-role="santri-meta">${santriMeta}</small>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                  <label class="form-label small text-secondary mb-1" for="bulk-pengirim-${row.clientId}">Nama Pengirim (Opsional)</label>
+                  <input type="text" class="form-control form-control-sm" id="bulk-pengirim-${row.clientId}" data-field="pengirim" value="${escapeHtml(row.pengirim)}" placeholder="Nama rekening / wali..." ${locked ? 'disabled' : ''}>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                  <label class="form-label small text-secondary mb-1" for="bulk-penerima-${row.clientId}">Nama Penerima (Opsional)</label>
+                  <input type="text" class="form-control form-control-sm" id="bulk-penerima-${row.clientId}" data-field="penerima" value="${escapeHtml(row.penerima)}" placeholder="Bendahara 1 / 2..." ${locked ? 'disabled' : ''}>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                  <label class="form-label small text-secondary mb-1" for="bulk-ket-${row.clientId}">Keterangan (Opsional)</label>
+                  <input type="text" class="form-control form-control-sm" id="bulk-ket-${row.clientId}" data-field="keterangan" value="${escapeHtml(row.keterangan)}" placeholder="Catatan pembayaran..." ${locked ? 'disabled' : ''}>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                  <label class="form-label small text-secondary mb-1" for="bulk-wa-${row.clientId}">Teks Chat WA (Bantu AI/Cari)</label>
+                  <input type="text" class="form-control form-control-sm" id="bulk-wa-${row.clientId}" data-field="waText" value="${escapeHtml(row.waText)}" placeholder="Paste chat WA baris ini..." ${locked ? 'disabled' : ''}>
+                </div>
+              </div>
+              ${row.errorMsg ? `<div class="text-danger small mt-2 fw-semibold"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>${escapeHtml(row.errorMsg)}</div>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    updateBulkSummaryUI();
+  }
+
+  function showRowSuggestions(cardEl, row) {
+    const dd = cardEl.querySelector('[data-role="santri-dropdown"]');
+    if (!dd) return;
+    const matches = searchSantriCandidates(row.santriQuery);
+    if (!matches.length) {
+      dd.innerHTML = '<div class="px-3 py-2 small text-muted">Tidak ditemukan santri yang cocok.</div>';
+    } else {
+      dd.innerHTML = matches.map(s => `
+        <button type="button" class="santri-suggestion-btn" data-action="pick-santri" data-santri-nama="${escapeHtml(s.nama)}" data-santri-kelas="${escapeHtml(s.kelas)}">
+          <span><strong>${escapeHtml(s.nama)}</strong> <span class="badge bg-secondary">${escapeHtml(s.kelas)}</span></span>
+          <span class="text-muted tabular-nums">Sisa ${rupiah(s.tanggungan)}</span>
+        </button>
+      `).join('');
+    }
+    dd.classList.remove('d-none');
+  }
+
+  async function handleBulkFiles(fileList) {
+    const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+    if (!files.length) return;
+    showToast(`Memproses ${files.length} foto bukti TF...`);
+    for (const file of files) {
+      try {
+        const compressed = await compressImageFile(file);
+        bulkRows.push(createBulkRow(compressed));
+      } catch (err) {
+        showToast(`Gagal memproses ${file.name}: ${err.message}`, 'error');
+      }
+    }
+    renderBulkRows();
+  }
+
+  const dropzoneEl = document.getElementById('bulk-dropzone');
+  const bulkFilesInput = document.getElementById('bulk-files-input');
+  if (dropzoneEl && bulkFilesInput) {
+    dropzoneEl.addEventListener('click', () => bulkFilesInput.click());
+    dropzoneEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bulkFilesInput.click(); }
+    });
+    dropzoneEl.addEventListener('dragover', e => { e.preventDefault(); dropzoneEl.classList.add('drag-over'); });
+    dropzoneEl.addEventListener('dragleave', () => dropzoneEl.classList.remove('drag-over'));
+    dropzoneEl.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzoneEl.classList.remove('drag-over');
+      handleBulkFiles(e.dataTransfer.files);
+    });
+    bulkFilesInput.addEventListener('change', () => {
+      handleBulkFiles(bulkFilesInput.files);
+      bulkFilesInput.value = '';
+    });
+  }
+
+  // Support Ctrl+V pasting screenshot directly in Bulk mode
+  document.addEventListener('paste', e => {
+    const adminPage = document.getElementById('page-admin');
+    if (!adminPage || !adminPage.classList.contains('active')) return;
+    if (!bulkPanelEl || bulkPanelEl.classList.contains('d-none')) return;
+    const items = e.clipboardData && e.clipboardData.items ? Array.from(e.clipboardData.items) : [];
+    const imgFiles = items
+      .filter(it => it.kind === 'file' && it.type && it.type.startsWith('image/'))
+      .map(it => it.getAsFile())
+      .filter(Boolean);
+    if (!imgFiles.length) return;
+    e.preventDefault();
+    handleBulkFiles(imgFiles);
+  });
+
+  const bulkRowsListEl = document.getElementById('bulk-rows-list');
+  if (bulkRowsListEl) {
+    bulkRowsListEl.addEventListener('input', e => {
+      const card = e.target.closest('[data-row-id]');
+      if (!card) return;
+      const row = bulkRows.find(r => r.clientId === card.dataset.rowId);
+      if (!row) return;
+      const field = e.target.dataset.field;
+      if (!field) return;
+
+      row[field] = e.target.value;
+      if (row.status === 'error') { row.status = 'draft'; row.errorMsg = ''; }
+
+      if (field === 'santriQuery') {
+        const exact = santriCache.find(s => s.nama.toLowerCase() === e.target.value.trim().toLowerCase());
+        row.santriNama = exact ? exact.nama : '';
+        row.santriKelas = exact ? exact.kelas : '';
+        const metaEl = card.querySelector('[data-role="santri-meta"]');
+        if (metaEl) {
+          metaEl.innerHTML = exact
+            ? `<span class="text-success fw-semibold">${escapeHtml(exact.kelas)} • Sisa: ${rupiah(exact.tanggungan)}</span>`
+            : '<span class="text-muted">Ketik & pilih santri dari daftar</span>';
+        }
+        showRowSuggestions(card, row);
+      } else if (field === 'waText') {
+        const nom = parseWaNominal(row.waText);
+        if (nom > 0 && !Number(row.nominal)) {
+          row.nominal = String(nom);
+          const nomInput = card.querySelector('[data-field="nominal"]');
+          if (nomInput) nomInput.value = row.nominal;
+        }
+        const matched = matchSantriFromText(row.waText);
+        if (matched && !row.santriNama) {
+          row.santriNama = matched.nama;
+          row.santriKelas = matched.kelas;
+          row.santriQuery = matched.nama;
+          const santriInput = card.querySelector('[data-field="santriQuery"]');
+          if (santriInput) santriInput.value = matched.nama;
+          const metaEl = card.querySelector('[data-role="santri-meta"]');
+          if (metaEl) metaEl.innerHTML = `<span class="text-success fw-semibold">${escapeHtml(matched.kelas)} • Sisa: ${rupiah(matched.tanggungan)}</span>`;
+        }
+      }
+
+      const badgeEl = card.querySelector('[data-role="status-badge"]');
+      if (badgeEl) badgeEl.innerHTML = getRowStatusBadgeHtml(row);
+      updateBulkSummaryUI();
+    });
+
+    bulkRowsListEl.addEventListener('focusin', e => {
+      if (e.target.dataset.field === 'santriQuery') {
+        const card = e.target.closest('[data-row-id]');
+        const row = card && bulkRows.find(r => r.clientId === card.dataset.rowId);
+        if (row) showRowSuggestions(card, row);
+      }
+    });
+
+    bulkRowsListEl.addEventListener('click', async e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const card = btn.closest('[data-row-id]');
+      if (!card) return;
+      const row = bulkRows.find(r => r.clientId === card.dataset.rowId);
+      if (!row) return;
+
+      const action = btn.dataset.action;
+      if (action === 'pick-santri') {
+        row.santriNama = btn.dataset.santriNama || '';
+        row.santriKelas = btn.dataset.santriKelas || '';
+        row.santriQuery = row.santriNama;
+        if (row.status === 'error') { row.status = 'draft'; row.errorMsg = ''; }
+        renderBulkRows();
+      } else if (action === 'duplicate-row') {
+        const idx = bulkRows.findIndex(r => r.clientId === row.clientId);
+        const copy = createBulkRow({
+          photoKey: row.photoKey,
+          previewUrl: row.previewUrl,
+          fileBase64: row.fileBase64,
+          fileName: row.fileName,
+          mimeType: row.mimeType,
+          existingLinkBukti: row.existingLinkBukti,
+          tanggal: row.tanggal,
+          pengirim: row.pengirim,
+          penerima: row.penerima,
+          keterangan: row.keterangan
+        });
+        bulkRows.splice(idx + 1, 0, copy);
+        renderBulkRows();
+      } else if (action === 'remove-row') {
+        bulkRows = bulkRows.filter(r => r.clientId !== row.clientId);
+        renderBulkRows();
+      } else if (action === 'zoom-row') {
+        openZoomModal(row.previewUrl, row.fileName || 'Bukti Transfer');
+      } else if (action === 'analyze-row') {
+        await analyzeSingleBulkRow(row);
+      }
+    });
+  }
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.santri-picker-wrap')) {
+      document.querySelectorAll('.santri-suggestions').forEach(dd => dd.classList.add('d-none'));
+    }
+  });
+
+  // Zoom Modal
+  const zoomDialog = document.getElementById('modal-bukti-zoom');
+  const zoomImgEl = document.getElementById('zoom-modal-img');
+  let zoomDeg = 0;
+  let zoomScaled = false;
+
+  function applyZoomTransform() {
+    if (!zoomImgEl) return;
+    zoomImgEl.style.transform = `rotate(${zoomDeg}deg) scale(${zoomScaled ? 1.6 : 1})`;
+  }
+
+  function openZoomModal(src, title) {
+    if (!zoomDialog || !zoomImgEl || !src) return;
+    zoomDeg = 0;
+    zoomScaled = false;
+    zoomImgEl.src = src;
+    applyZoomTransform();
+    const titleEl = document.getElementById('zoom-modal-title');
+    if (titleEl) titleEl.textContent = title || 'Pratinjau Bukti Transfer';
+    if (typeof zoomDialog.showModal === 'function') zoomDialog.showModal();
+  }
+
+  if (document.getElementById('btn-zoom-rotate')) {
+    document.getElementById('btn-zoom-rotate').addEventListener('click', () => { zoomDeg = (zoomDeg + 90) % 360; applyZoomTransform(); });
+  }
+  if (document.getElementById('btn-zoom-toggle')) {
+    document.getElementById('btn-zoom-toggle').addEventListener('click', () => {
+      zoomScaled = !zoomScaled;
+      document.getElementById('btn-zoom-toggle').textContent = zoomScaled ? 'Normal' : 'Perbesar';
+      applyZoomTransform();
+    });
+  }
+  if (document.getElementById('btn-zoom-close') && zoomDialog) {
+    document.getElementById('btn-zoom-close').addEventListener('click', () => zoomDialog.close());
+  }
+
+  // WA Paste Modal
+  const waDialog = document.getElementById('modal-wa-paste');
+  const waTextarea = document.getElementById('wa-bulk-textarea');
+  if (document.getElementById('btn-bulk-open-wa') && waDialog) {
+    document.getElementById('btn-bulk-open-wa').addEventListener('click', () => {
+      if (typeof waDialog.showModal === 'function') waDialog.showModal();
+    });
+  }
+  if (document.getElementById('btn-wa-close') && waDialog) {
+    document.getElementById('btn-wa-close').addEventListener('click', () => waDialog.close());
+  }
+  if (document.getElementById('btn-wa-cancel') && waDialog) {
+    document.getElementById('btn-wa-cancel').addEventListener('click', () => waDialog.close());
+  }
+  if (document.getElementById('btn-wa-apply') && waDialog && waTextarea) {
+    document.getElementById('btn-wa-apply').addEventListener('click', () => {
+      const lines = waTextarea.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) { showToast('Tempel minimal 1 baris chat WA.', 'error'); return; }
+
+      lines.forEach(line => {
+        const matched = matchSantriFromText(line);
+        const nom = parseWaNominal(line);
+        const targetRow = bulkRows.find(r => r.status !== 'saved' && !r.santriNama && !r.waText);
+        if (targetRow) {
+          targetRow.waText = line;
+          if (matched) {
+            targetRow.santriNama = matched.nama;
+            targetRow.santriKelas = matched.kelas;
+            targetRow.santriQuery = matched.nama;
+          }
+          if (nom > 0 && !Number(targetRow.nominal)) targetRow.nominal = String(nom);
+        } else {
+          bulkRows.push(createBulkRow({
+            waText: line,
+            santriNama: matched ? matched.nama : '',
+            santriKelas: matched ? matched.kelas : '',
+            nominal: nom > 0 ? String(nom) : ''
+          }));
+        }
+      });
+
+      waTextarea.value = '';
+      waDialog.close();
+      renderBulkRows();
+      showToast(`${lines.length} baris chat WA diterapkan ke antrian!`);
+    });
+  }
+
+  // Toolbar actions
+  if (document.getElementById('btn-bulk-apply-date')) {
+    document.getElementById('btn-bulk-apply-date').addEventListener('click', () => {
+      const val = bulkMassDateEl && bulkMassDateEl.value;
+      if (!val) return;
+      bulkRows.forEach(r => { if (r.status !== 'saved') r.tanggal = val; });
+      renderBulkRows();
+      showToast('Tanggal seluruh antrian diperbarui.');
+    });
+  }
+  if (document.getElementById('btn-bulk-apply-penerima')) {
+    document.getElementById('btn-bulk-apply-penerima').addEventListener('click', () => {
+      const el = document.getElementById('bulk-mass-penerima');
+      const val = (el && el.value || '').trim();
+      if (!val) return;
+      bulkRows.forEach(r => { if (r.status !== 'saved') r.penerima = val; });
+      renderBulkRows();
+      showToast('Penerima seluruh antrian diperbarui.');
+    });
+  }
+  if (document.getElementById('btn-bulk-add-empty')) {
+    document.getElementById('btn-bulk-add-empty').addEventListener('click', () => {
+      bulkRows.push(createBulkRow());
+      renderBulkRows();
+    });
+  }
+  if (document.getElementById('btn-bulk-clear')) {
+    document.getElementById('btn-bulk-clear').addEventListener('click', () => {
+      if (bulkBusy) return;
+      bulkRows = [];
+      renderBulkRows();
+    });
+  }
+
+  async function analyzeSingleBulkRow(row) {
+    if (!row || !row.fileBase64 || row.status === 'saved') return { ok: false };
+    row.status = 'analyzing';
+    row.errorMsg = '';
+    renderBulkRows();
+
+    const santriHints = santriCache.map(s => `${s.nama} (${s.kelas})`);
+    const res = await postAPI(
+      'analyzeBukti',
+      { fileBase64: row.fileBase64, mimeType: row.mimeType, waText: row.waText, santriNamesHint: santriHints },
+      { password: adminSessionPassword, readJson: true }
+    );
+
+    if (res && res.success && res.data) {
+      const d = res.data;
+      if (Number(d.nominal) > 0) row.nominal = String(d.nominal);
+      if (d.tanggal) row.tanggal = d.tanggal;
+      if (d.namaPengirim) row.pengirim = d.namaPengirim;
+      if (d.namaPenerima) row.penerima = d.namaPenerima;
+      if (d.keterangan && !row.keterangan) row.keterangan = d.keterangan;
+      if (d.kandidatSantri && !row.santriNama) {
+        const matched = matchSantriFromText(d.kandidatSantri);
+        if (matched) {
+          row.santriNama = matched.nama;
+          row.santriKelas = matched.kelas;
+          row.santriQuery = matched.nama;
+        }
+      }
+      row.status = 'ai_draft';
+      row.errorMsg = '';
+      renderBulkRows();
+      return { ok: true };
+    }
+
+    row.status = 'error';
+    row.errorMsg = (res && res.error) || 'Analisis AI gagal — silakan isi manual.';
+    renderBulkRows();
+    return { ok: false, code: res && res.code, error: row.errorMsg };
+  }
+
+  function setBulkProgress(visible, current, total, labelText) {
+    const wrap = document.getElementById('bulk-progress-wrap');
+    const bar = document.getElementById('bulk-progress-bar');
+    const lbl = document.getElementById('bulk-progress-label');
+    const pctEl = document.getElementById('bulk-progress-pct');
+    if (!wrap || !bar || !lbl || !pctEl) return;
+    wrap.classList.toggle('d-none', !visible);
+    const pct = total > 0 ? Math.round((current / total) * 100) : 0;
+    bar.style.width = `${pct}%`;
+    bar.setAttribute('aria-valuenow', String(pct));
+    lbl.textContent = labelText || '';
+    pctEl.textContent = `${pct}%`;
+  }
+
+  if (document.getElementById('btn-bulk-analyze-all')) {
+    document.getElementById('btn-bulk-analyze-all').addEventListener('click', async () => {
+      if (bulkBusy) return;
+      const targets = bulkRows.filter(r => r.fileBase64 && r.status !== 'saved' && r.status !== 'ai_draft');
+      if (!targets.length) {
+        showToast('Tidak ada foto baru untuk dianalisis.', 'error');
+        return;
+      }
+      bulkBusy = true;
+      updateBulkSummaryUI();
+      let okCount = 0;
+      for (let i = 0; i < targets.length; i++) {
+        setBulkProgress(true, i, targets.length, `Menganalisis bukti ${i + 1} dari ${targets.length}...`);
+        const out = await analyzeSingleBulkRow(targets[i]);
+        if (out.ok) okCount += 1;
+        if (out.code === 'NO_API_KEY') {
+          showToast(out.error, 'error');
+          break;
+        }
+      }
+      setBulkProgress(true, targets.length, targets.length, 'Analisis AI selesai — silakan verifikasi sebelum simpan.');
+      bulkBusy = false;
+      updateBulkSummaryUI();
+      if (okCount > 0) showToast(`${okCount} bukti berhasil dianalisis sebagai draf. Mohon verifikasi!`);
+    });
+  }
+
+  async function submitBulkRows(rowsToSend) {
+    if (bulkBusy || !rowsToSend.length) return;
+    const invalid = rowsToSend.filter(r => !isRowReady(r));
+    if (invalid.length) {
+      invalid.forEach(r => { r.status = 'error'; r.errorMsg = 'Pastikan nominal > 0 dan santri dipilih dari daftar.'; });
+      renderBulkRows();
+      showToast(`${invalid.length} baris belum lengkap.`, 'error');
+      return;
+    }
+
+    bulkBusy = true;
+    updateBulkSummaryUI();
+
+    const CHUNK_SIZE = 3;
+    const uploadedLinksByPhotoKey = {};
+    let totalSaved = 0;
+    let totalFailed = 0;
+
+    for (let i = 0; i < rowsToSend.length; i += CHUNK_SIZE) {
+      const chunk = rowsToSend.slice(i, i + CHUNK_SIZE);
+      setBulkProgress(true, i, rowsToSend.length, `Menyimpan transaksi ${i + 1}–${Math.min(i + CHUNK_SIZE, rowsToSend.length)} dari ${rowsToSend.length}...`);
+
+      const seenInChunk = new Set();
+      const itemsPayload = chunk.map(r => {
+        const knownLink = r.existingLinkBukti || (r.photoKey && uploadedLinksByPhotoKey[r.photoKey]) || '';
+        const shouldAttachBytes = !knownLink && r.fileBase64 && (!r.photoKey || !seenInChunk.has(r.photoKey));
+        if (r.photoKey) seenInChunk.add(r.photoKey);
+        return {
+          clientId: r.clientId,
+          photoKey: r.photoKey,
+          existingLinkBukti: knownLink,
+          tanggal: r.tanggal,
+          nominal: Number(r.nominal) || 0,
+          pengirim: r.pengirim.trim() || '-',
+          penerima: (r.penerima || '').trim() || '-',
+          santriNama: r.santriNama,
+          santriKelas: r.santriKelas,
+          keterangan: r.keterangan.trim(),
+          fileBase64: shouldAttachBytes ? r.fileBase64 : '',
+          fileName: shouldAttachBytes ? r.fileName : '',
+          mimeType: shouldAttachBytes ? r.mimeType : ''
+        };
+      });
+
+      const res = await postAPI('addPemasukanBatch', { items: itemsPayload }, { password: adminSessionPassword, readJson: true });
+      const results = (res && Array.isArray(res.results)) ? res.results : [];
+      const resultMap = new Map(results.map(item => [item.clientId, item]));
+
+      chunk.forEach(r => {
+        const itemRes = resultMap.get(r.clientId);
+        if (itemRes && itemRes.success) {
+          r.status = 'saved';
+          r.errorMsg = '';
+          if (itemRes.linkBukti) {
+            r.existingLinkBukti = itemRes.linkBukti;
+            if (r.photoKey) uploadedLinksByPhotoKey[r.photoKey] = itemRes.linkBukti;
+          }
+          totalSaved += 1;
+        } else {
+          r.status = 'error';
+          r.errorMsg = (itemRes && itemRes.error) || (res && res.error) || 'Gagal menyimpan ke server.';
+          totalFailed += 1;
+        }
+      });
+
+      renderBulkRows();
+    }
+
+    setBulkProgress(true, rowsToSend.length, rowsToSend.length, `Selesai: ${totalSaved} tersimpan, ${totalFailed} gagal.`);
+    bulkBusy = false;
+    updateBulkSummaryUI();
+
+    if (totalSaved > 0) {
+      loadSantriList();
+      loadDashboard();
+    }
+    if (totalFailed === 0 && totalSaved > 0) {
+      showToast(`${totalSaved} transaksi berhasil disimpan!`);
+    } else if (totalFailed > 0) {
+      showToast(`${totalSaved} tersimpan, ${totalFailed} gagal. Perbaiki lalu klik Kirim Ulang.`, 'error');
+    }
+  }
+
+  if (document.getElementById('btn-bulk-save-all')) {
+    document.getElementById('btn-bulk-save-all').addEventListener('click', () => {
+      submitBulkRows(bulkRows.filter(isRowReady));
+    });
+  }
+  if (document.getElementById('btn-bulk-retry-failed')) {
+    document.getElementById('btn-bulk-retry-failed').addEventListener('click', () => {
+      submitBulkRows(bulkRows.filter(r => r.status === 'error'));
+    });
+  }
 
   document.getElementById('form-pengeluaran').addEventListener('submit', async e => {
     e.preventDefault(); 
