@@ -50,19 +50,20 @@
     }));
 
     const pemasukanSeed = [
-      { isoDate: '2026-09-10', nominal: 360000, pengirim: 'Bpk. Hendra', keterangan: 'Kas 12 bulan', santri: 'Ahmad Fauzan', hasReceipt: true },
-      { isoDate: '2026-09-22', nominal: 300000, pengirim: 'Ibu Rahmawati', keterangan: 'Cicilan kas semester 1', santri: 'Muhammad Rizky', hasReceipt: true },
-      { isoDate: '2026-10-08', nominal: 540000, pengirim: 'Bpk. Syarifudin', keterangan: 'Pelunasan tahap 2', santri: 'Umar Syarif', hasReceipt: true },
-      { isoDate: '2026-10-19', nominal: 450000, pengirim: 'Ibu Khadijah', keterangan: 'Kas bulanan & tunggakan', santri: 'Abdullah Hakim', hasReceipt: false },
-      { isoDate: '2026-11-05', nominal: 600000, pengirim: 'Bpk. Lukman', keterangan: 'Transfer ATM BRI', santri: 'Zaid Al-Farisi', hasReceipt: true },
-      { isoDate: '2026-11-18', nominal: 330000, pengirim: 'Ibu Aminah', keterangan: 'Kas 11 bulan', santri: 'Fajar Nugroho', hasReceipt: true },
-      { isoDate: '2026-12-03', nominal: 360000, pengirim: 'Bpk. Hendra', keterangan: 'Tambahan kas angkatan', santri: 'Ahmad Fauzan', hasReceipt: true },
-      { isoDate: '2026-12-14', nominal: 420000, pengirim: 'Bpk. Ridwan', keterangan: 'Setoran kas akhir tahun', santri: 'Hamzah Maulana', hasReceipt: false }
+      { isoDate: '2026-09-10', nominal: 360000, pengirim: 'Bpk. Hendra', penerima: 'Bendahara 1 (BSI)', keterangan: 'Kas 12 bulan', santri: 'Ahmad Fauzan', hasReceipt: true },
+      { isoDate: '2026-09-22', nominal: 300000, pengirim: 'Ibu Rahmawati', penerima: 'Bendahara 2 (BRI)', keterangan: 'Cicilan kas semester 1', santri: 'Muhammad Rizky', hasReceipt: true },
+      { isoDate: '2026-10-08', nominal: 540000, pengirim: 'Bpk. Syarifudin', penerima: 'Bendahara 1 (BSI)', keterangan: 'Pelunasan tahap 2', santri: 'Umar Syarif', hasReceipt: true },
+      { isoDate: '2026-10-19', nominal: 450000, pengirim: 'Ibu Khadijah', penerima: 'Bendahara 1 (BSI)', keterangan: 'Kas bulanan & tunggakan', santri: 'Abdullah Hakim', hasReceipt: false },
+      { isoDate: '2026-11-05', nominal: 600000, pengirim: 'Bpk. Lukman', penerima: 'Bendahara 2 (BRI)', keterangan: 'Transfer ATM BRI', santri: 'Zaid Al-Farisi', hasReceipt: true },
+      { isoDate: '2026-11-18', nominal: 330000, pengirim: 'Ibu Aminah', penerima: 'Bendahara 2 (BRI)', keterangan: 'Kas 11 bulan', santri: 'Fajar Nugroho', hasReceipt: true },
+      { isoDate: '2026-12-03', nominal: 360000, pengirim: 'Bpk. Hendra', penerima: 'Bendahara 1 (BSI)', keterangan: 'Tambahan kas angkatan', santri: 'Ahmad Fauzan', hasReceipt: true },
+      { isoDate: '2026-12-14', nominal: 420000, pengirim: 'Bpk. Ridwan', penerima: 'Bendahara 2 (BRI)', keterangan: 'Setoran kas akhir tahun', santri: 'Hamzah Maulana', hasReceipt: false }
     ].map((p) => ({
       isoDate: p.isoDate,
       tanggal: formatTanggalDisplay(p.isoDate),
       nominal: p.nominal,
       pengirim: p.pengirim,
+      penerima: p.penerima,
       keterangan: p.keterangan,
       santri: p.santri,
       linkBukti: p.hasReceipt ? createDummyReceiptDataUri(p.pengirim, p.santri, p.nominal) : ''
@@ -187,6 +188,7 @@
         tanggal: r.tanggal,
         nominal: Number(r.nominal) || 0,
         pengirim: r.pengirim,
+        penerima: r.penerima || '',
         keterangan: r.keterangan,
         santri: r.santri,
         linkBukti: r.linkBukti || ''
@@ -247,7 +249,8 @@
     const isoDate = toIsoDate(payload && payload.tanggal);
     const santriNama = (payload && payload.santriNama) || '';
     const santriKelas = (payload && payload.santriKelas) || '';
-    const pengirim = (payload && payload.pengirim) || '';
+    const pengirim = (payload && payload.pengirim) || '-';
+    const penerima = (payload && payload.penerima) || '-';
     const keterangan = (payload && payload.keterangan) || '';
     const linkBukti = payload && payload.fileName
       ? createDummyReceiptDataUri(pengirim, santriNama, nominal)
@@ -258,6 +261,7 @@
       tanggal: formatTanggalDisplay(isoDate),
       nominal,
       pengirim,
+      penerima,
       keterangan,
       santri: santriNama,
       linkBukti
@@ -291,6 +295,142 @@
     return { success: true };
   }
 
+  let mockAnalyzeSeq = 0;
+
+  function parseMockNominalFromText(text) {
+    const s = String(text || '');
+    const jt = s.match(/(\d+(?:[.,]\d+)?)\s*(?:jt|juta)\b/i);
+    if (jt) return Math.round(Number(jt[1].replace(',', '.')) * 1000000);
+    const rb = s.match(/(\d+(?:[.,]\d+)?)\s*(?:rb|ribu|k)\b/i);
+    if (rb) return Math.round(Number(rb[1].replace(',', '.')) * 1000);
+    const rp = s.match(/(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d{5,8})/i);
+    if (rp) return Number(rp[1].replace(/[.,]/g, '')) || 0;
+    return 0;
+  }
+
+  function matchMockSantriFromText(text) {
+    const lower = String(text || '').toLowerCase();
+    if (!lower) return '';
+    const match = state.santri.find((s) => {
+      const tokens = s.nama.toLowerCase().split(/\s+/).filter((t) => t.length >= 4);
+      return lower.includes(s.nama.toLowerCase()) || tokens.some((t) => lower.includes(t));
+    });
+    return match ? match.nama : '';
+  }
+
+  function analyzeBukti(payload, password) {
+    if (String(password || '') !== MOCK_ADMIN_PASSWORD) {
+      return { success: false, code: 'UNAUTHORIZED', error: 'Akses admin tidak valid.' };
+    }
+    const waText = String((payload && payload.waText) || '').trim();
+    if (waText.includes('[MOCK_NO_KEY]')) {
+      return {
+        success: false,
+        code: 'NO_API_KEY',
+        error: 'GEMINI_API_KEY belum diatur di Script Properties Google Apps Script.'
+      };
+    }
+
+    mockAnalyzeSeq += 1;
+    const samples = [
+      { nominal: 150000, pengirim: 'Bpk. Hendra Wijaya', penerima: 'Bendahara 1 (BSI)', keterangan: 'Transfer BSI Mobile' },
+      { nominal: 300000, pengirim: 'Ibu Siti Rahmawati', penerima: 'Bendahara 2 (BRI)', keterangan: 'Transfer BRImo' },
+      { nominal: 210000, pengirim: 'Bpk. Ridwan Hakim', penerima: 'Bendahara 1 (BSI)', keterangan: 'Transfer BCA' },
+      { nominal: 180000, pengirim: 'Ibu Aminah', penerima: 'Bendahara 2 (BRI)', keterangan: 'QRIS Bank Mandiri' }
+    ];
+    const sample = samples[(mockAnalyzeSeq - 1) % samples.length];
+    const parsedNominal = parseMockNominalFromText(waText);
+    const matchedSantri = matchMockSantriFromText(waText);
+
+    return {
+      success: true,
+      data: {
+        nominal: parsedNominal > 0 ? parsedNominal : sample.nominal,
+        tanggal: new Date().toISOString().slice(0, 10),
+        namaPengirim: sample.pengirim,
+        namaPenerima: sample.penerima,
+        keterangan: sample.keterangan,
+        kandidatSantri: matchedSantri
+      }
+    };
+  }
+
+  const mockUploadedByPhotoKey = {};
+
+  function addPemasukanBatch(payload, password) {
+    if (String(password || '') !== MOCK_ADMIN_PASSWORD) {
+      return { success: false, savedCount: 0, failedCount: 0, error: 'Akses admin tidak valid.', results: [] };
+    }
+    const items = payload && Array.isArray(payload.items) ? payload.items : [];
+    if (!items.length) {
+      return { success: false, savedCount: 0, failedCount: 0, error: 'Antrian transaksi kosong.', results: [] };
+    }
+
+    const results = [];
+    let savedCount = 0;
+    let failedCount = 0;
+
+    items.forEach((item, idx) => {
+      const clientId = String((item && item.clientId) || `row_${idx}`);
+      const nominal = Number(item && item.nominal) || 0;
+      const santriNama = String((item && item.santriNama) || '').trim();
+      const santriKelas = String((item && item.santriKelas) || '').trim();
+      const pengirim = String((item && item.pengirim) || '-').trim() || '-';
+      const penerima = String((item && item.penerima) || '-').trim() || '-';
+      const keterangan = String((item && item.keterangan) || '').trim();
+
+      if (keterangan.includes('[MOCK_FAIL]')) {
+        failedCount += 1;
+        results.push({ clientId, success: false, error: 'Simulasi gagal kirim (hapus [MOCK_FAIL] lalu kirim ulang).' });
+        return;
+      }
+      if (nominal <= 0 || !santriNama) {
+        failedCount += 1;
+        results.push({ clientId, success: false, error: 'Nominal dan nama santri wajib valid.' });
+        return;
+      }
+
+      const photoKey = String((item && item.photoKey) || '').trim();
+      const existingLink = String((item && item.existingLinkBukti) || '').trim();
+      let linkBukti = '';
+      if (existingLink) {
+        linkBukti = existingLink;
+      } else if (photoKey && mockUploadedByPhotoKey[photoKey]) {
+        linkBukti = mockUploadedByPhotoKey[photoKey];
+      } else if (item && item.fileName) {
+        linkBukti = createDummyReceiptDataUri(pengirim, santriNama, nominal);
+        if (photoKey) mockUploadedByPhotoKey[photoKey] = linkBukti;
+      }
+
+      const isoDate = toIsoDate(item && item.tanggal);
+      state.pemasukan.push({
+        isoDate,
+        tanggal: formatTanggalDisplay(isoDate),
+        nominal,
+        pengirim,
+        penerima,
+        keterangan,
+        santri: santriNama,
+        linkBukti
+      });
+
+      const target = santriNama.toLowerCase();
+      const santri = state.santri.find(
+        (s) => s.nama.toLowerCase() === target && (!santriKelas || s.kelas === santriKelas)
+      );
+      if (santri) {
+        santri.sudahDibayar += nominal;
+        santri.tanggungan = Math.max(santri.totalKas - santri.sudahDibayar, 0);
+        if (santri.tanggungan === 0) santri.keterangan = 'Lunas';
+      }
+
+      savedCount += 1;
+      results.push({ clientId, success: true, linkBukti });
+    });
+
+    return { success: failedCount === 0, savedCount, failedCount, results };
+  }
+
   const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   global.__MOCK_API__ = {
@@ -298,6 +438,8 @@
     adminPasswordHint: MOCK_ADMIN_PASSWORD,
     reset() {
       state = createInitialState();
+      Object.keys(mockUploadedByPhotoKey).forEach((k) => delete mockUploadedByPhotoKey[k]);
+      mockAnalyzeSeq = 0;
       return true;
     },
     getStateSnapshot() {
@@ -324,8 +466,8 @@
           throw new Error(`Unknown mock GET action: ${action}`);
       }
     },
-    async post(action, payload = {}) {
-      await delay(80);
+    async post(action, payload = {}, password = '') {
+      await delay(140);
       switch (action) {
         case 'loginAdmin':
           return { success: String(payload.password || '') === MOCK_ADMIN_PASSWORD };
@@ -333,6 +475,10 @@
           return addPemasukan(payload);
         case 'addPengeluaran':
           return addPengeluaran(payload);
+        case 'analyzeBukti':
+          return analyzeBukti(payload, password);
+        case 'addPemasukanBatch':
+          return addPemasukanBatch(payload, password);
         default:
           return { success: false, error: `Unknown mock POST action: ${action}` };
       }
